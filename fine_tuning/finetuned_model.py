@@ -9,6 +9,13 @@ import tiktoken
 from datapreparation import loadPrepData
 import time
 
+if torch.cuda.is_available():
+    DEVICE = "cuda"
+    print(f"GPU Detected: {torch.cuda.get_device_name(0)}")
+    print(f"Memory Usage: {torch.cuda.memory_allocated(0)/1024**3:.2f} GB")
+else:
+    print("No GPU detected")
+    DEVICE = "cpu"
 
 MODEL_NAME = "gpt2-large" 
 MAX_LENGTH = 512  # Max sequence length for the email context
