@@ -17,7 +17,7 @@ else:
     print("No GPU detected")
     DEVICE = "cpu"
 
-MODEL_NAME = "gpt2-large" 
+MODEL_NAME = "gpt2-small" 
 MAX_LENGTH = 512  # Max sequence length for the email context
 BATCH_SIZE = 4    # Small batch size to fit in memory
 LEARNING_RATE = 3e-4
