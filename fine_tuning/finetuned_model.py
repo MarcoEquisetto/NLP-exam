@@ -9,10 +9,7 @@ import tiktoken
 from datapreparation import loadPrepData
 import time
 
-# --- CONFIGURATION ---
-# We use "gpt2-large" as requested (774M params). 
-# Note: This requires significantly more VRAM than "gpt2" (124M). 
-# If you run OOM (Out of Memory), switch back to "gpt2" or "distilgpt2".
+
 MODEL_NAME = "gpt2-large" 
 MAX_LENGTH = 512  # Max sequence length for the email context
 BATCH_SIZE = 4    # Small batch size to fit in memory
@@ -22,13 +19,9 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 print(f"Using device: {DEVICE}")
 
-# --- 1. DATA LOADER (Reusing Logic from Lab 3 DataLoaderLite) ---
-class EmailDataLoader:
-    """
-    Adapts the Lab 3 DataLoader logic to the Email Dataset.
-    Instead of a continuous stream of Shakespeare text, we yield 
-    batches of (Instruction + Email + Label).
-    """
+# Data Loader (Same Logic as Lab 3 DataLoaderLite)
+# # Instead of a continuous stream of Shakespeare text, yields batches of (Instruction + Email + Label).
+class EmailDataLoader:    
     def __init__(self, dataset, tokenizer, batch_size, max_length):
         self.dataset = dataset
         self.tokenizer = tokenizer
@@ -54,29 +47,27 @@ class EmailDataLoader:
         for idx in batch_indices:
             item = self.dataset[idx]
             
-            # FORMATTING THE PROMPT [cite: 16, 20]
-            # We format it exactly as the prompt-based agent would see it.
-            # The model must learn to complete the text with the Department Name.
+            # Format as the prompt-based agent would see it: model must learn to complete the text with the department name
             prompt_text = (
                 f"Instruction: Assign the email to one of these departments: "
                 f"Technical Support, Customer Service, Billing and Payments, Sales and Pre-Sales, General Inquiry.\n\n"
                 f"Subject: {item['subject']}\n"
                 f"Body: {item['body']}\n\n"
-                f"Department:" # The model should generate the label after this
+                f"Department:"
             )
             label_text = f" {item['queue']}" # The target completion
             
-            # Combine for training (Causal Language Modeling)
+            # Combine for training
             full_text = prompt_text + label_text
             
             # Tokenize
-            # We truncate from the left if too long to ensure the Label is always present at the end
+            # Truncate from the left if too long to ensure the label is always present at the end
             encoded = self.tokenizer(
                 full_text, 
-                truncation=True, 
-                max_length=self.max_length, 
-                padding="max_length", 
-                return_tensors="pt"
+                truncation = True, 
+                max_length = self.max_length, 
+                padding = "max_length", 
+                return_tensors = "pt"
             )
             
             input_ids = encoded["input_ids"].squeeze(0)
@@ -109,12 +100,12 @@ model.config.pad_token_id = model.config.eos_token_id
 # Apply LoRA (Parameter-Efficient Fine-Tuning) 
 # We target the attention projection layers (c_attn) as seen in Lab 2 analysis
 peft_config = LoraConfig(
-    task_type=TaskType.CAUSAL_LM, 
-    inference_mode=False, 
-    r=8,            # Rank
-    lora_alpha=32,  # Alpha
-    lora_dropout=0.1,
-    target_modules=["c_attn"] # Target the attention weights
+    task_type = TaskType.CAUSAL_LM, 
+    inference_mode = False, 
+    r = 8,            # Rank
+    lora_alpha = 32,  # Alpha
+    lora_dropout = 0.1,
+    target_modules = ["c_attn"] # Target the attention weights
 )
 
 model = get_peft_model(model, peft_config)
@@ -146,7 +137,7 @@ for epoch in range(EPOCHS):
         # but for simplicity/lab-consistency we pass labels=x)
         
         optimizer.zero_grad()
-        outputs = model(input_ids=x, attention_mask=mask, labels=x)
+        outputs = model(input_ids = x, attention_mask = mask, labels = x)
         loss = outputs.loss
         
         # 3. Backward Pass (Standard PyTorch)
@@ -189,9 +180,9 @@ with torch.no_grad():
         # We generate only a few tokens just to get the department name
         outputs = model.generate(
             **inputs, 
-            max_new_tokens=10, 
-            pad_token_id=tokenizer.eos_token_id,
-            num_return_sequences=1
+            max_new_tokens = 10, 
+            pad_token_id = tokenizer.eos_token_id,
+            num_return_sequences = 1
         )
         
         # Decode output
