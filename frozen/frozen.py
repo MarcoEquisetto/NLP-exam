@@ -12,12 +12,12 @@ from lib.datapreparation import load_and_prepare_data
 
 def main():
 
-    process= psutil.Process(os.getpid())
+    process = psutil.Process(os.getpid())
     print("Upload data")
     
     train_ds, val_ds, test_ds, label_list, label2id, id2label = load_and_prepare_data()
 
-    #Upload the model
+    # Upload the model
     model_name = "gpt2"
     
     tokenizer = GPT2Tokenizer.from_pretrained(model_name)
@@ -27,30 +27,27 @@ def main():
     model.config.pad_token_id = model.config.eos_token_id
 
     model.eval()
-    
    
-    device = "cpu" 
+    device = "cuda" if torch.cuda.is_available() else "cpu"
     model.to(device)
     print(f"Dispositivo in uso: {device}")
-
     
     def create_prompt(subject, body):
     
         body_short = body[:200].replace('\n', ' ')
         
-        prompt = f"""
-Instruct: Classify the following email into one of these categories: Technical Support, Customer Service, Billing and Payments, Sales and Pre-Sales, General Inquiry.
-
-Email Subject: {subject}
-Email Body: {body_short}
-
-Category:"""
+        prompt = (
+            f"Instruction: Assign the email to one of these departments: "
+            f"Technical Support, General Inquiry, Customer Service, Billing and Payments, Sales and Pre-Sales.\n\n"
+            f"Subject: {subject}\n"
+            f"Body: {body_short}\n\n"
+            f"Department:"
+        )
         return prompt
 
     print(f"\n Classification with {model_name} ---")
     predictions = []
     true_labels = []
-    
     
     dataset_to_eval = test_ds              
 
@@ -59,7 +56,7 @@ Category:"""
     for example in tqdm(dataset_to_eval, desc="Classificando"):
         prompt = create_prompt(example['subject'], example['body'])
         
-        inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=1024)
+        inputs = tokenizer(prompt, return_tensors = "pt", truncation = True, max_length = 1024)
         inputs = inputs.to(device)
 
         with torch.no_grad():
@@ -73,7 +70,7 @@ Category:"""
 
         generated_text = tokenizer.decode(output_sequences[0], skip_special_tokens=True)
         answer_part = generated_text.replace(prompt, "").strip()
-        
+
         predicted_label = "Unknown"
         for label in label_list:
             if label.lower() in answer_part.lower():

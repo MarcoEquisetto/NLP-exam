@@ -1,11 +1,14 @@
 # train_agent_finetuning.py
 
+import os, sys
 import torch
 import torch.nn as nn
 from torch.nn import functional as F
 from transformers import GPT2Tokenizer, GPT2LMHeadModel
 from peft import get_peft_config, get_peft_model, LoraConfig, TaskType
 import tiktoken
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from lib.datapreparation import load_and_prepare_data
 import time
 
@@ -28,7 +31,7 @@ print(f"Using device: {DEVICE}")
 
 # Data Loader (Same Logic as Lab 3 DataLoaderLite)
 # # Instead of a continuous stream of Shakespeare text, yields batches of (Instruction + Email + Label).
-class EmailDataLoader:    
+class EmailDataLoader:
     def __init__(self, dataset, tokenizer, batch_size, max_length):
         self.dataset = dataset
         self.tokenizer = tokenizer
@@ -170,7 +173,7 @@ with torch.no_grad():
         # Prepare prompt (without the answer)
         prompt_text = (
             f"Instruction: Assign the email to one of these departments: "
-            f"Technical Support, Customer Service, Billing and Payments, Sales and Pre-Sales, General Inquiry.\n\n"
+            f"Technical Support, General Inquiry, Customer Service, Billing and Payments, Sales and Pre-Sales.\n\n"
             f"Subject: {item['subject']}\n"
             f"Body: {item['body']}\n\n"
             f"Department:"
