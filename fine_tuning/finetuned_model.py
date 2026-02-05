@@ -18,8 +18,8 @@ else:
     DEVICE = "cpu"
 
 MODEL_NAME = "gpt2" 
-MAX_LENGTH = 512  # Max sequence length for the email context
-BATCH_SIZE = 4    # Small batch size to fit in memory
+MAX_LENGTH = 512
+BATCH_SIZE = 4
 LEARNING_RATE = 3e-4
 EPOCHS = 1
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
@@ -41,7 +41,7 @@ class EmailDataLoader:
         return len(self.dataset) // self.batch_size
 
     def next_batch(self):
-        # Reset if we run out of data (Lab 3 style logic)
+        # Reset if we run out of data (like Lab 3)
         if self.current_position + self.batch_size > len(self.dataset):
             self.current_position = 0
             
@@ -62,7 +62,7 @@ class EmailDataLoader:
                 f"Body: {item['body']}\n\n"
                 f"Department:"
             )
-            label_text = f" {item['queue']}" # The target completion
+            label_text = f" {item['queue']}"
             
             # Combine for training
             full_text = prompt_text + label_text
@@ -85,19 +85,19 @@ class EmailDataLoader:
             
         return torch.stack(batch_inputs), torch.stack(batch_masks)
 
-# --- 2. LOAD DATA ---
-print("Loading Data...")
+# Data loadind phase
+print("Loading data...")
 train_ds, val_ds, test_ds, label_list, label2id, id2label = loadPrepData()
 
 # Initialize Tokenizer (Using Hugging Face tokenizer to handle padding easily)
 tokenizer = GPT2Tokenizer.from_pretrained(MODEL_NAME)
 tokenizer.pad_token = tokenizer.eos_token # GPT-2 has no pad token by default
 
-# Initialize Custom DataLoader
+# Initialize custom DataLoader
 train_loader = EmailDataLoader(train_ds, tokenizer, BATCH_SIZE, MAX_LENGTH)
-test_loader = EmailDataLoader(test_ds, tokenizer, 1, MAX_LENGTH) # Batch size 1 for eval
+test_loader = EmailDataLoader(test_ds, tokenizer, 1, MAX_LENGTH) # Batch size 1 for evaluation 
 
-# --- 3. MODEL SETUP (LoRA) ---
+# LoRA setup
 print(f"Loading {MODEL_NAME} with LoRA configuration...")
 
 # Load base model
@@ -109,17 +109,17 @@ model.config.pad_token_id = model.config.eos_token_id
 peft_config = LoraConfig(
     task_type = TaskType.CAUSAL_LM, 
     inference_mode = False, 
-    r = 8,            # Rank
-    lora_alpha = 32,  # Alpha
+    r = 8,
+    lora_alpha = 32,
     lora_dropout = 0.1,
-    target_modules = ["c_attn"] # Target the attention weights
+    target_modules = ["c_attn"]
 )
 
 model = get_peft_model(model, peft_config)
-model.print_trainable_parameters() # Verify we are only training a small % of params
+model.print_trainable_parameters()
 model.to(DEVICE)
 
-# --- 4. TRAINING LOOP (Reusing Lab 3 / train_gpt2_step4.py Logic) ---
+# Training loop (Reusing Lab 3 / train_gpt2_step4.py Logic)
 optimizer = torch.optim.AdamW(model.parameters(), lr=LEARNING_RATE)
 
 print("Starting Training...")
@@ -132,47 +132,42 @@ for epoch in range(EPOCHS):
     for i in range(num_batches):
         t0 = time.time()
         
-        # 1. Get Batch (Custom Loader)
+        # Get batch from custom loader
         x, mask = train_loader.next_batch()
         x, mask = x.to(DEVICE), mask.to(DEVICE)
         
-        # 2. Forward Pass
-        # We use the same x for input and labels (standard GPT training)
-        # The model learns to predict the next token. 
-        # (Since we padded, we assume the loss ignores padding via attention_mask automatically in HF implementation 
-        # or we rely on the specific ignoring of pad_token_id if set in labels, 
-        # but for simplicity/lab-consistency we pass labels=x)
-        
+        # Forward Pass
         optimizer.zero_grad()
         outputs = model(input_ids = x, attention_mask = mask, labels = x)
         loss = outputs.loss
         
-        # 3. Backward Pass (Standard PyTorch)
+        # Backward Pass (Standard PyTorch)
         loss.backward()
         optimizer.step()
         
         t1 = time.time()
         
-        # Logging (similar to Lab 3)
+        # Logging (taken from Lab 3)
         if i % 10 == 0:
             print(f"step {i:4d}, loss {loss.item():.4f}, time {t1-t0:.2f}s")
 
 print("Training Completed.")
 
-# --- 5. EVALUATION (Task 2 Requirement: Evaluate Accuracy) ---
+
+# Evaluation
 print("Starting Evaluation on Test Set...")
 model.eval()
 
 correct = 0
 total = 0
-limit_eval = 100 # Limit evaluation to 100 samples to save time during testing (remove for full result)
+limit_eval = 100
 
 with torch.no_grad():
     for i in range(min(len(test_ds), limit_eval)): 
-        # Manual Evaluation Loop
+        # Manual evaluation loop
         item = test_ds[i]
         
-        # Prepare Prompt (Without the Answer)
+        # Prepare prompt (without the answer)
         prompt_text = (
             f"Instruction: Assign the email to one of these departments: "
             f"Technical Support, Customer Service, Billing and Payments, Sales and Pre-Sales, General Inquiry.\n\n"
@@ -183,8 +178,7 @@ with torch.no_grad():
         
         inputs = tokenizer(prompt_text, return_tensors="pt", truncation=True, max_length=MAX_LENGTH).to(DEVICE)
         
-        # Generate [cite: 16]
-        # We generate only a few tokens just to get the department name
+        # Generate only a few tokens just to get the department name
         outputs = model.generate(
             **inputs, 
             max_new_tokens = 10, 
