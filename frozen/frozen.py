@@ -8,7 +8,7 @@ from tqdm import tqdm
 from sklearn.metrics import accuracy_score, classification_report
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from datapreparation import load_and_prepare_data
+from lib.datapreparation import load_and_prepare_data
 
 def main():
 
