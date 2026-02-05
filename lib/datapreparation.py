@@ -6,7 +6,7 @@ import numpy as np
 
 RANDOM_SEED = 42
 
-def loadPrepData():
+def load_and_prepare_data():
     # Load dataset
     dataset = load_dataset("Tobi-Bueck/customer-support-tickets")
     ds = dataset["train"]

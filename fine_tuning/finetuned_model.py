@@ -6,7 +6,7 @@ from torch.nn import functional as F
 from transformers import GPT2Tokenizer, GPT2LMHeadModel
 from peft import get_peft_config, get_peft_model, LoraConfig, TaskType
 import tiktoken
-from datapreparation import loadPrepData
+from lib.datapreparation import load_and_prepare_data
 import time
 
 if torch.cuda.is_available():
@@ -87,7 +87,7 @@ class EmailDataLoader:
 
 # Data loadind phase
 print("Loading data...")
-train_ds, val_ds, test_ds, label_list, label2id, id2label = loadPrepData()
+train_ds, val_ds, test_ds, label_list, label2id, id2label = load_and_prepare_data()
 
 # Initialize Tokenizer (Using Hugging Face tokenizer to handle padding easily)
 tokenizer = GPT2Tokenizer.from_pretrained(MODEL_NAME)
