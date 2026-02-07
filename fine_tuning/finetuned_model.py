@@ -1,5 +1,3 @@
-# train_agent_finetuning.py
-
 import os, sys
 import torch
 import torch.nn as nn
@@ -20,13 +18,12 @@ else:
     print("No GPU detected")
     DEVICE = "cpu"
 
-MODEL_NAME = "gpt2" 
 MAX_LENGTH = 512
 BATCH_SIZE = 4
-LEARNING_RATE = 3e-4
-EPOCHS = 1
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
+EPOCHS = 5
+
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 print(f"Using device: {DEVICE}")
 
 # Data Loader (Same Logic as Lab 3 DataLoaderLite)
@@ -57,7 +54,7 @@ class EmailDataLoader:
         for idx in batch_indices:
             item = self.dataset[idx]
             
-            # Format as the prompt-based agent would see it: model must learn to complete the text with the department name
+            # Prompt engineering: by wrapping the email with an instruction, we guide the model to learn how to classify in a more natural way
             prompt_text = (
                 f"Instruction: Assign the email to one of these departments: "
                 f"Technical Support, Customer Service, Billing and Payments, Sales and Pre-Sales, General Inquiry.\n\n"
@@ -74,8 +71,8 @@ class EmailDataLoader:
             # Truncate from the left if too long to ensure the label is always present at the end
             encoded = self.tokenizer(
                 full_text, 
-                truncation = True, 
-                max_length = self.max_length, 
+                truncation = True, # If an email is too long, truncate it to fit the max_length
+                max_length = self.max_length, # If an email is too long, pad it to fit the max_length
                 padding = "max_length", 
                 return_tensors = "pt"
             )
@@ -93,18 +90,18 @@ print("Loading data...")
 train_ds, val_ds, test_ds, label_list, label2id, id2label = load_and_prepare_data()
 
 # Initialize Tokenizer (Using Hugging Face tokenizer to handle padding easily)
-tokenizer = GPT2Tokenizer.from_pretrained(MODEL_NAME)
+tokenizer = GPT2Tokenizer.from_pretrained("gpt2")
 tokenizer.pad_token = tokenizer.eos_token # GPT-2 has no pad token by default
 
 # Initialize custom DataLoader
 train_loader = EmailDataLoader(train_ds, tokenizer, BATCH_SIZE, MAX_LENGTH)
 test_loader = EmailDataLoader(test_ds, tokenizer, 1, MAX_LENGTH) # Batch size 1 for evaluation 
 
-# LoRA setup
-print(f"Loading {MODEL_NAME} with LoRA configuration...")
+# LoRA (Low-Rank Adaptation) setup
+print(f"Loading gpt2 with LoRA configuration...")
 
 # Load base model
-model = GPT2LMHeadModel.from_pretrained(MODEL_NAME)
+model = GPT2LMHeadModel.from_pretrained("gpt2")
 model.config.pad_token_id = model.config.eos_token_id
 
 # Apply LoRA (Parameter-Efficient Fine-Tuning) 
@@ -112,7 +109,7 @@ model.config.pad_token_id = model.config.eos_token_id
 peft_config = LoraConfig(
     task_type = TaskType.CAUSAL_LM, 
     inference_mode = False, 
-    r = 8,
+    r = 8, # Rank of the low-rank decomposition (smaller r means fewer trainable parameters)
     lora_alpha = 32,
     lora_dropout = 0.1,
     target_modules = ["c_attn"]
@@ -122,8 +119,8 @@ model = get_peft_model(model, peft_config)
 model.print_trainable_parameters()
 model.to(DEVICE)
 
-# Training loop (Reusing Lab 3 / train_gpt2_step4.py Logic)
-optimizer = torch.optim.AdamW(model.parameters(), lr=LEARNING_RATE)
+# Training loop (Reusing Lab 3 | train_gpt2_step4.py Logic)
+optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
 
 print("Starting Training...")
 model.train()
