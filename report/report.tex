@@ -37,7 +37,8 @@
 }
 
 \title{\textbf{Implementation of Three LLM Agents Capable of Routing Emails to Appropriate Departments} \\
-       \large Academic Year 2025--26 \\
+       \large 
+       Academic Year 2025/26 \\
        \textbf{Natural Language Processing}}
 \author{Marco Equisetto (VR535007), Romina Gryka (VR000000)}
 
@@ -48,41 +49,67 @@
 \maketitle
 
 \begin{abstract}
-The task is to understand, through the implementation of three different instances of the \textbf{GPT2} model, the differences, strengths and weaknesses of frozen, fine-tuned and bert-like instances of large language models (LLMs). To achieve this, each model will be trained on the \textit{Tobi-Bueck/customer-support-tickets} dataset and will learn to route emails and tickets to the department of competence. All models will be trained separately on the same dataset, with the same prompt, and performances will be evaluated and compared at the end.  
+The primary objective of this project is to analyze the capabilities, strengths, and limitations of Large Language Models (LLMs) in a classification setting. Specifically, we compare three distinct implementations: a frozen model, a model fine-tuned using Low-Rank Adaptation (LoRA), and a BERT-like discriminative classifier. All models are trained and evaluated on the \textit{Tobi-Bueck/customer-support-tickets} dataset with the goal of automatically routing customer emails to the appropriate department. To ensure a fair comparison, all agents were developed using consistent data splits and prompt structures.
 \end{abstract}
 
 \tableofcontents
 \newpage
 
 \section{Introduction}
-Large language models are growing in strength at a fast rate, and are becoming extremely flexible tools that can be employed in more and more settings.
-For the purpose of this project, that is the automatic routing of emails to pertinent departments through prompt engineering and different iteration of the same LLM, the choice is \textbf{GPT2}, specifically its "\textbf{small}" version, which has $124M$ parameters.
+Large Language Models (LLMs) are becoming increasingly flexible tools suitable for a wide assortment of applications. This project focuses on the automatic routing of customer support emails to pertinent departments. 
 
+Three approaches were compared and implemented in order to solve this problem, utilizing the \textbf{GPT-2 Small} model ($124M$ parameters). The first approach treats the model as a frozen agent, relying solely on prompt engineering to obtain the correct classification. The second approach employs fine-tuning to adapt the model weights to the specific domain. Lastly, we implement a discriminative classifier using a BERT-like architecture. 
+This report details design choices, implementation strategies, and evaluation results of these three agents.
 
 \section{Design and Implementation}
 \subsection{Overall Architecture}
 
 \subsubsection{Frozen Model}
+% NOT IMPLEMENTED YET
 
 \subsubsection{Fine-Tuning Model}
+For the fine-tuning implementation, the \textbf{GPT-2 Small} model was selected and utilized Low-Rank Adaptation (LoRA), a Parameter-Efficient Fine-Tuning method, to adapt the model to the classification task while keeping computational requirements manageable.
+
+\paragraph{Data Processing}
+A custom \texttt{EmailDataLoader} was used to format the dataset into training batches and an instruction-based prompt structure was employed to connect the training and instructing parts. Each input combines a clear instruction, the email subject, and the email body, followed by the "Department:" label. This guides the model to generate the correct department name as a continuation of the text.
+
+\paragraph{LoRA Configuration}
+Instead of updating all $124M$ parameters, trainable low-rank decomposition matrices were injected into the attention layers.\\Specifically, we targeted the attention projection layers (\texttt{c\_attn}) with a rank $r=8$ and a scaling factor $\alpha=32$. A dropout rate of $0.1$ was applied to the LoRA layers to prevent overfitting. This configuration allows the model to learn the specific routing logic while avoiding forgetting its pre-trained knowledge it came with.
+
+\paragraph{Training Setup}
+The model was trained for $5$ epochs using the AdamW optimizer with a learning rate of $3 \times 10^{-4}$. A batch size of 4 and a maximum sequence length of 512 tokens were used. The loss function used was the standard causal language modeling loss, where the model learns to predict the next token (including the department label) based on the preceding context.
 
 \subsubsection{BERT-like Model}
-
-
-
+% NOT IMPLEMENTED YET
 
 \subsection{Implementation Details}
+% NOT IMPLEMENTED YET
 
 \section{Evaluation and Results}
-
+% NOT IMPLEMENTED YET
 
 \section{Discussion and Conclusions}
 \subsection{Limitations}
+% NOT IMPLEMENTED YET
 
 \subsection{Conclusions}
+% NOT IMPLEMENTED YET
 
 \begin{thebibliography}{9}
-    
-\end{thebibliography}
+\bibitem{radford2019language}
+A.~Radford, J.~Wu, R.~Child, D.~Luan, D.~Amodei, and I.~Sutskever, \textit{"Language models are unsupervised multitask learners"}, \textit{OpenAI blog}, vol. 1, no. 8, p. 9, 2019. 
+[Online]. Available: \url{https://huggingface.co/openai-community/gpt2}
 
+\bibitem{sanh2019distilbert}
+V.~Sanh, L.~Debut, J.~Chaumond, and T.~Wolf, \textit{"DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter"}, \textit{arXiv preprint arXiv:1910.01108}, 2019. 
+[Online]. Available: \url{https://huggingface.co/distilbert/distilbert-base-uncased}
+
+\bibitem{wolf2020transformers}
+T.~Wolf et al., \textit{"Transformers: State-of-the-Art Natural Language Processing"}, \textit{"Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations"}, pp. 38--45, Oct. 2020. [Online]. Available: \url{https://huggingface.co/docs/transformers}
+
+\bibitem{lectures}
+Castellini, A., \textit{"Natural Language Processing Slides and Laboratories}, University of Verona, A.Y. 2025/2026.
+
+
+\end{thebibliography}
 \end{document}
