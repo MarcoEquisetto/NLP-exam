@@ -3,7 +3,7 @@ import torch
 import torch.nn as nn
 from torch.nn import functional as F
 from transformers import GPT2Tokenizer, GPT2LMHeadModel
-from peft import get_peft_config, get_peft_model, LoraConfig, TaskType
+from peft import get_peft_model, LoraConfig, TaskType
 import tiktoken
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -21,7 +21,8 @@ else:
 MAX_LENGTH = 512
 BATCH_SIZE = 4
 
-EPOCHS = 5
+# Training iterations (low for testing, higher for better performance)
+EPOCHS = 1
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 print(f"Using device: {DEVICE}")
@@ -119,7 +120,7 @@ model = get_peft_model(model, peft_config)
 model.print_trainable_parameters()
 model.to(DEVICE)
 
-# Training loop (Reusing Lab 3 | train_gpt2_step4.py Logic)
+# Training loop (Reusing Lab 3 | train_gpt2_step4.py logic)
 optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
 
 print("Starting Training...")

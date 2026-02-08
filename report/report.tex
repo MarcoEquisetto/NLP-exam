@@ -1,0 +1,88 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage[parfill]{parskip}
+\usepackage{float}
+
+% Hyperlink configuration
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue,
+    pdftitle={Implementation of Three LLM Agents Capable of Routing Emails to Appropriate Departments},
+    pdfauthor={Marco Equisetto}
+}
+
+% Listings configuration
+\lstset{
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{red},
+    breaklines=true,
+    numbers=left,
+    numberstyle=\tiny,
+    frame=single,
+    tabsize=4,
+    captionpos=b
+}
+
+\title{\textbf{Implementation of Three LLM Agents Capable of Routing Emails to Appropriate Departments} \\
+       \large Academic Year 2025--26 \\
+       \textbf{Natural Language Processing}}
+\author{Marco Equisetto (VR535007), Romina Gryka (VR000000)}
+
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The task is to understand, through the implementation of three different instances of the \textbf{GPT2} model, the differences, strengths and weaknesses of frozen, fine-tuned and bert-like instances of large language models (LLMs). To achieve this, each model will be trained on the \textit{Tobi-Bueck/customer-support-tickets} dataset and will learn to route emails and tickets to the department of competence. All models will be trained separately on the same dataset, with the same prompt, and performances will be evaluated and compared at the end.  
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+Large language models are growing in strength at a fast rate, and are becoming extremely flexible tools that can be employed in more and more settings.
+For the purpose of this project, that is the automatic routing of emails to pertinent departments through prompt engineering and different iteration of the same LLM, the choice is \textbf{GPT2}, specifically its "\textbf{small}" version, which has $124M$ parameters.
+
+
+\section{Design and Implementation}
+\subsection{Overall Architecture}
+
+\subsubsection{Frozen Model}
+
+\subsubsection{Fine-Tuning Model}
+
+\subsubsection{BERT-like Model}
+
+
+
+
+\subsection{Implementation Details}
+
+\section{Evaluation and Results}
+
+
+\section{Discussion and Conclusions}
+\subsection{Limitations}
+
+\subsection{Conclusions}
+
+\begin{thebibliography}{9}
+    
+\end{thebibliography}
+
+\end{document}
