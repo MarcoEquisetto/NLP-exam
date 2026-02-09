@@ -51,6 +51,7 @@ class EmailDataLoader:
         
         batch_inputs = []
         batch_masks = []
+        batch_labels = []
         
         for idx in batch_indices:
             item = self.dataset[idx]
@@ -80,11 +81,15 @@ class EmailDataLoader:
             
             input_ids = encoded["input_ids"].squeeze(0)
             attention_mask = encoded["attention_mask"].squeeze(0)
+
+            labels = input_ids.clone()
+            labels[attention_mask == 0] = -100
             
             batch_inputs.append(input_ids)
             batch_masks.append(attention_mask)
+            batch_labels.append(labels)
             
-        return torch.stack(batch_inputs), torch.stack(batch_masks)
+        return torch.stack(batch_inputs), torch.stack(batch_masks), torch.stack(batch_labels)
 
 # Data loadind phase
 print("Loading data...")
@@ -93,6 +98,7 @@ train_ds, val_ds, test_ds, label_list, label2id, id2label = load_and_prepare_dat
 # Initialize Tokenizer (Using Hugging Face tokenizer to handle padding easily)
 tokenizer = GPT2Tokenizer.from_pretrained("gpt2")
 tokenizer.pad_token = tokenizer.eos_token # GPT-2 has no pad token by default
+tokenizer.truncation_side = "left"
 
 # Initialize custom DataLoader
 train_loader = EmailDataLoader(train_ds, tokenizer, BATCH_SIZE, MAX_LENGTH)

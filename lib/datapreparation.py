@@ -1,6 +1,6 @@
 # datapreparation.py
 import torch
-from datasets import load_dataset
+from datasets import load_dataset, concatenate_datasets
 from collections import Counter
 import numpy as np
 
@@ -11,8 +11,10 @@ def load_and_prepare_data():
     dataset = load_dataset("Tobi-Bueck/customer-support-tickets")
     ds = dataset["train"]
     
+    
     # Filtering only English tickets
     ds = ds.filter(lambda ex: ex["language"] == "en")
+
     
     # Select target departments given by the assignment
     target_queues = [
@@ -24,6 +26,28 @@ def load_and_prepare_data():
     ]
     ds = ds.filter(lambda ex: ex["queue"] in target_queues)
     
+
+    # Balacing dataset 
+    classCounts = Counter(ds["queue"])
+    maxSize = max(classCounts.values())
+
+    balanced = []
+    for queue in classCounts:
+        sub = ds.filter(lambda ex: ex["queue"] == queue)
+        
+        n_repeats = maxSize // len(sub)
+        remainder = maxSize % len(sub)
+
+        shards = [sub] * n_repeats
+
+        if remainder > 0:
+            shards.append(sub.select(range(remainder)))
+
+        balanced.append(concatenate_datasets(shards))
+
+    ds = concatenate_datasets(balanced)
+    
+
     # Shuffle and split train/val/test
     ds = ds.shuffle(seed = RANDOM_SEED)
     train_test = ds.train_test_split(test_size = 0.2, seed = RANDOM_SEED)
@@ -32,6 +56,7 @@ def load_and_prepare_data():
     train_ds = train_test["train"]
     val_ds = test_valid["train"]
     test_ds = test_valid["test"]
+    
     
     # Label mapping
     label_list = sorted(list(set(train_ds["queue"])))
