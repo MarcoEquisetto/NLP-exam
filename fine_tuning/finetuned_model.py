@@ -66,8 +66,8 @@ class EmailDataLoader:
             )
             label_text = f" {item['queue']}"
             
-            # Combine for training
-            full_text = prompt_text + label_text
+            # Combine for training (EOF added to fix bug where model was predicting like "Pred='General Inquiry, General Inquiry, General Inquiry, General'")
+            full_text = prompt_text + label_text + self.tokenizer.eos_token
             
             # Tokenize
             # Truncate from the left if too long to ensure the label is always present at the end
@@ -92,7 +92,7 @@ class EmailDataLoader:
         return torch.stack(batch_inputs), torch.stack(batch_masks), torch.stack(batch_labels)
 
 # Data loadind phase
-print("Loading data...")
+print("> Loading data...")
 train_ds, val_ds, test_ds, label_list, label2id, id2label = load_and_prepare_data()
 
 # Initialize Tokenizer (Using Hugging Face tokenizer to handle padding easily)
@@ -102,10 +102,11 @@ tokenizer.truncation_side = "left"
 
 # Initialize custom DataLoader
 train_loader = EmailDataLoader(train_ds, tokenizer, BATCH_SIZE, MAX_LENGTH)
-test_loader = EmailDataLoader(test_ds, tokenizer, 1, MAX_LENGTH) # Batch size 1 for evaluation 
+test_loader = EmailDataLoader(test_ds, tokenizer, BATCH_SIZE, MAX_LENGTH)
+val_loader = EmailDataLoader(val_ds, tokenizer, BATCH_SIZE, MAX_LENGTH)
 
 # LoRA (Low-Rank Adaptation) setup
-print(f"Loading gpt2 with LoRA configuration...")
+print(f"> Loading gpt2 with LoRA configuration...")
 
 # Load base model
 model = GPT2LMHeadModel.from_pretrained("gpt2")
@@ -129,23 +130,24 @@ model.to(DEVICE)
 # Training loop (Reusing Lab 3 | train_gpt2_step4.py logic)
 optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
 
-print("Starting Training...")
+print("\n> Starting Training...")
 model.train()
 num_batches = len(train_loader)
+best_val_loss = float('inf')
 
 for epoch in range(EPOCHS):
-    print(f"--- Epoch {epoch+1}/{EPOCHS} ---")
+    print(f"> Epoch {epoch+1}/{EPOCHS}")
     
     for i in range(num_batches):
         t0 = time.time()
         
         # Get batch from custom loader
-        x, mask = train_loader.next_batch()
-        x, mask = x.to(DEVICE), mask.to(DEVICE)
+        x, mask, labels = train_loader.next_batch()
+        x, mask, labels = x.to(DEVICE), mask.to(DEVICE), labels.to(DEVICE)
         
         # Forward Pass
         optimizer.zero_grad()
-        outputs = model(input_ids = x, attention_mask = mask, labels = x)
+        outputs = model(input_ids = x, attention_mask = mask, labels = labels)
         loss = outputs.loss
         
         # Backward Pass (Standard PyTorch)
@@ -156,13 +158,28 @@ for epoch in range(EPOCHS):
         
         # Logging (taken from Lab 3)
         if i % 10 == 0:
-            print(f"step {i:4d}, loss {loss.item():.4f}, time {t1-t0:.2f}s")
-
-print("Training Completed.")
+            print(f"\tstep {i:4d}, loss {loss.item():.4f}, time {t1-t0:.2f}s")
 
 
-# Evaluation
-print("Starting Evaluation on Test Set...")
+    print("> Running Validation...")
+    model.eval() # Turn off dropout for consistent evaluation
+    val_loss_accum = 0
+    num_val_batches = len(val_loader)
+    
+    with torch.no_grad():
+        for _ in range(num_val_batches):
+            v_x, v_mask, v_labels = val_loader.next_batch()
+            v_x, v_mask, v_labels = v_x.to(DEVICE), v_mask.to(DEVICE), v_labels.to(DEVICE)
+            
+            # Forward pass only
+            v_outputs = model(input_ids = v_x, attention_mask = v_mask, labels = v_labels)
+            val_loss_accum += v_outputs.loss.item()
+    
+    avg_val_loss = val_loss_accum / num_val_batches
+    print(f"> Epoch {epoch+1} Completed | Validation Loss: {avg_val_loss:.4f}")
+
+
+print("\n> Training Completed. Starting Evaluation on Test Set...")
 model.eval()
 
 correct = 0
@@ -183,18 +200,20 @@ with torch.no_grad():
             f"Department:"
         )
         
-        inputs = tokenizer(prompt_text, return_tensors="pt", truncation=True, max_length=MAX_LENGTH).to(DEVICE)
+        inputs = tokenizer(prompt_text, return_tensors = "pt", truncation = True, max_length = MAX_LENGTH).to(DEVICE)
         
         # Generate only a few tokens just to get the department name
         outputs = model.generate(
             **inputs, 
             max_new_tokens = 10, 
             pad_token_id = tokenizer.eos_token_id,
+            eos_token_id = tokenizer.eos_token_id,
+            repetition_penalty = 1.2,
             num_return_sequences = 1
         )
         
         # Decode output
-        generated_text = tokenizer.decode(outputs[0], skip_special_tokens=True)
+        generated_text = tokenizer.decode(outputs[0], skip_special_tokens = True)
         
         # Extract the "Department:" part
         # We look for the text added after our prompt
@@ -215,4 +234,4 @@ with torch.no_grad():
             print(f"Eval {i}: True='{true_label}' | Pred='{answer.splitlines()[0]}' | Correct={is_correct}")
 
 accuracy = correct / total
-print(f"--- Final Accuracy (Fine-Tuned GPT-2 Large): {accuracy:.2%} ---")
+print(f"> Final Accuracy (Fine-Tuned GPT-2): {accuracy:.2%}")
