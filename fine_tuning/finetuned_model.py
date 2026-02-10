@@ -5,7 +5,12 @@ from peft import get_peft_model, LoraConfig, TaskType
 import time
 
 # Load custom library
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+if '__file__' in globals():
+    base_path = os.path.dirname(__file__)
+else:
+    base_path = os.getcwd() # Use current directory in Jupyter
+
+sys.path.append(os.path.abspath(os.path.join(base_path, '..')))
 from lib.datapreparation import load_and_prepare_data
 
 
