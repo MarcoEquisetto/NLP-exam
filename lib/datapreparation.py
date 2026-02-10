@@ -26,7 +26,6 @@ def load_and_prepare_data():
     ]
     ds = ds.filter(lambda ex: ex["queue"] in target_queues)
     
-
     # Balacing dataset 
     classCounts = Counter(ds["queue"])
     maxSize = max(classCounts.values())
@@ -46,7 +45,6 @@ def load_and_prepare_data():
         balanced.append(concatenate_datasets(shards))
 
     ds = concatenate_datasets(balanced)
-    
 
     # Shuffle and split train/val/test
     ds = ds.shuffle(seed = RANDOM_SEED)

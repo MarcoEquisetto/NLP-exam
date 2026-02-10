@@ -40,7 +40,7 @@
        \large 
        Academic Year 2025/26 \\
        \textbf{Natural Language Processing}}
-\author{Marco Equisetto (VR535007), Romina Gryka (VR000000)}
+\author{Marco Equisetto (VR535007), Romina Gryka (VR543390)}
 
 \date{\today}
 
@@ -65,7 +65,18 @@ This report details design choices, implementation strategies, and evaluation re
 \subsection{Overall Architecture}
 
 \subsubsection{Frozen Model}
-% NOT IMPLEMENTED YET
+The frozen implementation utilizes \textbf{GPT-2 Small} without training or weight updates. The objective was to evaluate the model's \textit{Zero-Shot} capability to perform text classification relying only on prompt and it's existing knowledge.
+
+\paragraph{Data Preparation and Prompting}
+A \textit{Completion Style} prompt structure was implemented to guide the generation process. This strategy concatenates the instruction, the subject, the first 500 characters of the body, and the final keyword \textit{Category} to encourage the model to complete the sentence with a single label.
+
+\paragraph{Inference and Output Parsing}
+Inference was conducted using deterministic greedy decoding with a maximum generation limit of 10 tokens. During evaluation, the model frequently failed, indeed instead of generating a single label, it often repeated the list of departments provided in the prompt. The problem was solved with a logic that prioritizes the longest label. If no valid label is identified, the sample is classified as "Unknown".
+
+\paragraph{Results}
+The frozen model demonstrates several limitations. It struggles to distinguish between the pompt's context and the requested task, many outputs are repetitions of the prompt rather than actual classification decision and the model frequently generates irrelevant text.
+The Frozen model is insufficient for a correct classification, so we need the application of LoRA Fine-Tuning to increase the performance.
+
 
 \subsubsection{Fine-Tuning Model}
 For the fine-tuning implementation, the \textbf{GPT-2 Small} model was selected and utilized Low-Rank Adaptation (LoRA), a Parameter-Efficient Fine-Tuning method, to adapt the model to the classification task while keeping computational requirements manageable.
