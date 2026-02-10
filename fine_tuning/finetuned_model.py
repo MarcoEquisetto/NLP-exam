@@ -1,14 +1,13 @@
 import os, sys
 import torch
-import torch.nn as nn
-from torch.nn import functional as F
 from transformers import GPT2Tokenizer, GPT2LMHeadModel
 from peft import get_peft_model, LoraConfig, TaskType
-import tiktoken
+import time
 
+# Load custom library
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from lib.datapreparation import load_and_prepare_data
-import time
+
 
 if torch.cuda.is_available():
     DEVICE = "cuda"
