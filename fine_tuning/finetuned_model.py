@@ -42,10 +42,9 @@ class EmailDataLoader:
         return len(self.dataset) // self.batch_size
 
     def next_batch(self):
-        # Reset if we run out of data (like Lab 3)
         if self.current_position + self.batch_size > len(self.dataset):
             self.current_position = 0
-            
+        
         batch_indices = self.indices[self.current_position : self.current_position + self.batch_size]
         self.current_position += self.batch_size
         
@@ -56,36 +55,62 @@ class EmailDataLoader:
         for idx in batch_indices:
             item = self.dataset[idx]
             
-            # Prompt engineering: by wrapping the email with an instruction, we guide the model to learn how to classify in a more natural way
-            prompt_text = (
-                f"Instruction: Assign the email to one of these departments: "
+            # Define the static prompt
+            # "Class:" as a strong separator to distinguish from email signatures
+            instruction_part = (
+                f"Instruction: Classify this email into exactly one of the following categories: "
                 f"Technical Support, Customer Service, Billing and Payments, Sales and Pre-Sales, General Inquiry.\n\n"
                 f"Subject: {item['subject']}\n"
-                f"Body: {item['body']}\n\n"
-                f"Department:"
+                f"Body: "
             )
-            label_text = f" {item['queue']}"
+            # The prediction part
+            label_part = f"\n\nClass: {item['queue']}" + self.tokenizer.eos_token
             
-            # Combine for training (EOF added to fix bug where model was predicting like "Pred='General Inquiry, General Inquiry, General Inquiry, General'")
-            full_text = prompt_text + label_text + self.tokenizer.eos_token
+            # Tokenize parts separately
+            instruction_ids = self.tokenizer.encode(instruction_part, add_special_tokens=False)
+            label_ids = self.tokenizer.encode(label_part, add_special_tokens=False)
+            body_ids = self.tokenizer.encode(item['body'], add_special_tokens=False)
             
-            # Tokenize
-            # Truncate from the left if too long to ensure the label is always present at the end
-            encoded = self.tokenizer(
-                full_text, 
-                truncation = True, # If an email is too long, truncate it to fit the max_length
-                max_length = self.max_length, # If an email is too long, pad it to fit the max_length
-                padding = "max_length", 
-                return_tensors = "pt"
-            )
+            # Reserve space for instruction, label, and potential overhead
+            max_body_len = self.max_length - len(instruction_ids) - len(label_ids)
             
-            input_ids = encoded["input_ids"].squeeze(0)
-            attention_mask = encoded["attention_mask"].squeeze(0)
+            # If prompt + label is already too big, truncate the body completely
+            if max_body_len <= 0:
+                max_body_len = 0
+            
+            # Truncate body tokens
+            truncated_body_ids = body_ids[:max_body_len]
+            
+            # Final input sequence: Format: [Instruction] + [Truncated Body] + [Label]
+            input_ids = instruction_ids + truncated_body_ids + label_ids
+            input_tensor = torch.tensor(input_ids, dtype=torch.long)
+            
+            # Create masking and padding: need to pad manually since tensor was built manually
+            pad_len = self.max_length - len(input_ids)
+            
+            if pad_len > 0:
+                # Pad with EOS token (GPT-2 standard)
+                padding = torch.tensor([self.tokenizer.eos_token_id] * pad_len, dtype=torch.long)
+                input_tensor = torch.cat([input_tensor, padding])
+                attention_mask = torch.cat([torch.ones(len(input_ids), dtype=torch.long), torch.zeros(pad_len, dtype=torch.long)])
+            else:
+                # safety check
+                input_tensor = input_tensor[:self.max_length]
+                attention_mask = torch.ones(self.max_length, dtype=torch.long)
 
-            labels = input_ids.clone()
-            labels[attention_mask == 0] = -100
+            # Create Labels (mask out the Instruction and Body, keep only the Label)
+            labels = input_tensor.clone()
             
-            batch_inputs.append(input_ids)
+            # Determine where the Label starts (Length of instruction + truncated body)
+            label_start_idx = len(instruction_ids) + len(truncated_body_ids)
+            
+            # Mask everything before the label
+            labels[:label_start_idx] = -100 
+            
+            # Mask padding
+            labels[attention_mask == 0] = -100 
+            
+            batch_inputs.append(input_tensor)
             batch_masks.append(attention_mask)
             batch_labels.append(labels)
             
@@ -98,7 +123,7 @@ train_ds, val_ds, test_ds, label_list, label2id, id2label = load_and_prepare_dat
 # Initialize Tokenizer (Using Hugging Face tokenizer to handle padding easily)
 tokenizer = GPT2Tokenizer.from_pretrained("gpt2")
 tokenizer.pad_token = tokenizer.eos_token # GPT-2 has no pad token by default
-tokenizer.truncation_side = "left"
+tokenizer.truncation_side = "right"
 
 # Initialize custom DataLoader
 train_loader = EmailDataLoader(train_ds, tokenizer, BATCH_SIZE, MAX_LENGTH)
@@ -184,31 +209,31 @@ model.eval()
 
 correct = 0
 total = 0
-limit_eval = 100
+limit_eval = 200
 
+# Manual evaluation loop
 with torch.no_grad():
     for i in range(min(len(test_ds), limit_eval)): 
-        # Manual evaluation loop
         item = test_ds[i]
         
         # Prepare prompt (without the answer)
         prompt_text = (
-            f"Instruction: Assign the email to one of these departments: "
-            f"Technical Support, General Inquiry, Customer Service, Billing and Payments, Sales and Pre-Sales.\n\n"
+            f"Instruction: Classify this email into exactly one of the following categories: "
+            f"Technical Support, Customer Service, Billing and Payments, Sales and Pre-Sales, General Inquiry.\n\n"
             f"Subject: {item['subject']}\n"
             f"Body: {item['body']}\n\n"
-            f"Department:"
+            f"Class:"
         )
         
-        inputs = tokenizer(prompt_text, return_tensors = "pt", truncation = True, max_length = MAX_LENGTH).to(DEVICE)
-        
+        inputs = tokenizer(prompt_text, return_tensors = "pt", truncation = True, max_length = MAX_LENGTH - 20).to(DEVICE)
+
         # Generate only a few tokens just to get the department name
         outputs = model.generate(
             **inputs, 
             max_new_tokens = 10, 
             pad_token_id = tokenizer.eos_token_id,
             eos_token_id = tokenizer.eos_token_id,
-            repetition_penalty = 1.2,
+            repetition_penalty = 1,
             num_return_sequences = 1
         )
         
