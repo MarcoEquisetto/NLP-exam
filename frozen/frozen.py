@@ -110,7 +110,7 @@ def main():
     print(f"Used memory: {end_mem:.2f} MB (Delta: {mem_increment:+.2f} MB)")
     
     print("\n--- Classification Report ---")
-    # Nota: Le classi 'Unknown' appariranno come errori nel report se non matchano nessuna true_label
+   
     print(classification_report(true_labels, predictions, zero_division=0))
 
 if __name__ == "__main__":
