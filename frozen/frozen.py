@@ -102,16 +102,16 @@ def main():
     accuracy = accuracy_score(true_labels, predictions)
 
     print("\n" + "="*60)
-    print(" RISULTATI FINALI (GPT-2 Frozen)")
+    print(" FINAL RESULTS (GPT-2 Frozen)")
     print("="*60)
     print(f"Accuracy:           {accuracy:.4f}")
     print(f"Total time:       {total_time:.2f} sec")
     print(f"Time for email:    {total_time/len(test_ds):.4f} sec")
     print(f"Used memory: {end_mem:.2f} MB (Delta: {mem_increment:+.2f} MB)")
     
-    print("\n--- Classification Report ---")
+    #print("\n--- Classification Report ---")
    
-    print(classification_report(true_labels, predictions, zero_division=0))
+    #print(classification_report(true_labels, predictions, zero_division=0))
 
 if __name__ == "__main__":
     main()
