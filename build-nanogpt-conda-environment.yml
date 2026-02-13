@@ -21,3 +21,4 @@ dependencies:
     - matplotlib
     - ipykernel
     - jupyter
+    - tqdm

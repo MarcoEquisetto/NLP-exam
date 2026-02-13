@@ -8,6 +8,7 @@ from datasets import concatenate_datasets
 from transformers import GPT2Tokenizer, GPT2LMHeadModel
 from peft import get_peft_model, LoraConfig, TaskType
 from sklearn.metrics import accuracy_score, precision_recall_fscore_support
+from tqdm import tqdm  # <-- Added tqdm import
 
 # Load custom library
 if '__file__' in globals():
@@ -34,6 +35,7 @@ torch.manual_seed(RANDOM_SEED)
 
 # Data loading and balancing functions 
 def oversample_dataset(ds, seed=RANDOM_SEED):
+    print("\n> Performing oversampling to balance classes...")
     classCounts = Counter(ds["queue"])
     maxSize = max(classCounts.values())
     balanced = []
@@ -53,6 +55,7 @@ def oversample_dataset(ds, seed=RANDOM_SEED):
 
 
 def undersample_dataset(ds, seed=RANDOM_SEED):
+    print("\n> Performing undersampling to balance classes...")
     classCounts = Counter(ds["queue"])
     minSize = min(classCounts.values())
     balanced = []
@@ -169,7 +172,8 @@ def run_experiment(experiment_name, train_ds, val_ds, test_ds, tokenizer):
         print(f"  > Epoch {epoch+1}/{EPOCHS}")
         train_loader.reset()
         
-        for i in range(len(train_loader)):
+        # Added tqdm progress bar for training
+        for i in tqdm(range(len(train_loader)), desc="Training"):
             x, mask, labels = train_loader.next_batch()
             x, mask, labels = x.to(DEVICE), mask.to(DEVICE), labels.to(DEVICE)
             
@@ -183,7 +187,8 @@ def run_experiment(experiment_name, train_ds, val_ds, test_ds, tokenizer):
         model.eval()
         val_loss = 0
         with torch.no_grad():
-            for i in range(len(val_loader)):
+            # Added tqdm progress bar for validation
+            for i in tqdm(range(len(val_loader)), desc="Validating", leave=False):
                 x_val, mask_val, labels_val = val_loader.next_batch()
                 x_val, mask_val, labels_val = x_val.to(DEVICE), mask_val.to(DEVICE), labels_val.to(DEVICE)
                 
@@ -200,7 +205,8 @@ def run_experiment(experiment_name, train_ds, val_ds, test_ds, tokenizer):
     limit_eval = 200
     
     with torch.no_grad():
-        for i in range(min(len(test_ds), limit_eval)): 
+        # Added tqdm progress bar for evaluation
+        for i in tqdm(range(min(len(test_ds), limit_eval)), desc="Evaluating"): 
             item = test_ds[i]
             prompt_text = (
                 f"Instruction: Classify this email into exactly one of the following categories: "
