@@ -4,6 +4,7 @@ import time
 import psutil
 import torch
 import numpy as np
+import matplotlib.pyplot as plt
 from transformers import GPT2Tokenizer, GPT2LMHeadModel
 from tqdm import tqdm
 from sklearn.metrics import accuracy_score, classification_report
@@ -101,6 +102,7 @@ def main():
     mem_increment = end_mem - start_mem
     accuracy = accuracy_score(true_labels, predictions)
 
+
     print("\n" + "="*60)
     print(" FINAL RESULTS (GPT-2 Frozen)")
     print("="*60)
@@ -109,9 +111,45 @@ def main():
     print(f"Time for email:    {total_time/len(test_ds):.4f} sec")
     print(f"Used memory: {end_mem:.2f} MB (Delta: {mem_increment:+.2f} MB)")
     
-    #print("\n--- Classification Report ---")
-   
-    #print(classification_report(true_labels, predictions, zero_division=0))
+
+    # ACCURACY CHART
+
+    accuracy_history=[]
+    correct=0
+    #Total number of processed emails
+    total_emails = len(true_labels) 
+
+    for i in range(total_emails):
+        
+        true_val = true_labels[i]
+        pred_val = predictions[i]
+        
+        if true_val == pred_val:
+            correct += 1
+        
+        #Current average
+        current_average = correct / (i + 1)
+        accuracy_history.append(current_average)
+
+    
+    filename = "accuracy_chart.png"
+    plt.figure(figsize=(10, 6)) 
+    
+    #Blu line
+    plt.plot(accuracy_history, label='Accuracy Chart', color='blue')
+    
+    #Red line for the final average
+    plt.axhline(y=accuracy, color='red', linestyle='--', label=f'Final Average ({accuracy:.2f})')
+    
+    plt.title('Accuracy Chart')
+    plt.xlabel('Email Number')
+    plt.ylabel('Accuracy')
+    plt.legend()       
+    plt.grid(True) 
+    
+    # Save the file
+    plt.savefig(filename)
+    print(f"Chart saved as image: {filename}")
 
 if __name__ == "__main__":
     main()

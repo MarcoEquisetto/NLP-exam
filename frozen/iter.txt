@@ -1,0 +1,29 @@
+FIRST IMPLEMENTATION
+
+clean_body[.200]
+prompt: f"Instruction: Assign the email to one of these departments: "
+            f"Technical Support, General Inquiry, Customer Service, Billing and Payments, Sales and Pre-Sales.\n\n"
+            f"Subject: {subject}\n"
+            f"Body: {body_short}\n\n"
+            f"Department:"
+
+dataset non bilanciato -> accuracy del 15% 
+
+a volte si hanno output con più dipartimenti
+
+SECOND IMPLEMENTATION (cambiamenti)
+
+clean_body[:500]
+prompt: "Classify the following email into one of these categories: "
+            "General Inquiry,Technical Support, Customer Service, Billing and Payments, Sales and Pre-Sales.\n\n"
+            f"Subject: {subject}\n"
+            f"Body: {clean_body}\n\n"
+            "Category:"
+
+fix dell'output
+
+accuracy con dataset non bilanciato: 23%
+accuracy con dataset bilanciato: 10%
+
+
+prompt con department al posto di category: accuracy più bassa
