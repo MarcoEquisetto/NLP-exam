@@ -1,0 +1,128 @@
+(build-nanogpt) marco@Marco:/mnt/c/Users/marco/Desktop/UNIVERSITA/MAGISTRALE/NLP-exam/bert$ python DistilBERT.py
+> Using device: cuda
+> Loading raw data...
+Label distribution (train):
+Counter({'Technical Support': 6476, 'Customer Service': 3471, 'Billing and Payments': 2307, 'Sales and Pre-Sales': 655, 'General Inquiry': 340})
+
+> Performing oversampling to balance classes...
+
+> Performing undersampling to balance classes...
+tokenizer_config.json: 100%|██████████████████████████████████████████████████████████| 48.0/48.0 [00:00<00:00, 161kB/s]
+vocab.txt: 100%|█████████████████████████████████████████████████████████████████████| 232k/232k [00:00<00:00, 1.17MB/s]
+tokenizer.json: 100%|████████████████████████████████████████████████████████████████| 466k/466k [00:00<00:00, 1.63MB/s]
+
+==================================================
+> Starting Experiment: Raw (Imbalanced)
+==================================================
+config.json: 100%|██████████████████████████████████████████████████████████████████████| 483/483 [00:00<00:00, 695kB/s]
+model.safetensors: 100%|█████████████████████████████████████████████████████████████| 268M/268M [00:17<00:00, 15.6MB/s]
+Loading weights: 100%|█| 100/100 [00:00<00:00, 2855.25it/s, Materializing param=distilbert.transformer.layer.5.sa_layer_
+DistilBertForSequenceClassification LOAD REPORT from: distilbert-base-uncased
+Key                     | Status     |
+------------------------+------------+-
+vocab_layer_norm.bias   | UNEXPECTED |
+vocab_transform.weight  | UNEXPECTED |
+vocab_projector.bias    | UNEXPECTED |
+vocab_transform.bias    | UNEXPECTED |
+vocab_layer_norm.weight | UNEXPECTED |
+classifier.weight       | MISSING    |
+classifier.bias         | MISSING    |
+pre_classifier.bias     | MISSING    |
+pre_classifier.weight   | MISSING    |
+
+Notes:
+- UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING       :those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+Epoch 1/6 [Train]: 100%|██████████████████████████████████████████████████████████████| 828/828 [03:42<00:00,  3.73it/s]
+    > Train Loss: 0.9479 | Val Loss: 0.8515
+Epoch 2/6 [Train]: 100%|██████████████████████████████████████████████████████████████| 828/828 [03:41<00:00,  3.74it/s]
+    > Train Loss: 0.7803 | Val Loss: 0.7316
+Epoch 3/6 [Train]: 100%|██████████████████████████████████████████████████████████████| 828/828 [03:41<00:00,  3.74it/s]
+    > Train Loss: 0.5882 | Val Loss: 0.6464
+Epoch 4/6 [Train]: 100%|██████████████████████████████████████████████████████████████| 828/828 [03:41<00:00,  3.74it/s]
+    > Train Loss: 0.3897 | Val Loss: 0.6206
+Epoch 5/6 [Train]: 100%|██████████████████████████████████████████████████████████████| 828/828 [03:41<00:00,  3.73it/s]
+    > Train Loss: 0.2482 | Val Loss: 0.6332
+Epoch 6/6 [Train]: 100%|██████████████████████████████████████████████████████████████| 828/828 [03:48<00:00,  3.62it/s]
+    > Train Loss: 0.1616 | Val Loss: 0.5840
+
+  > Evaluating on Test Set...
+Evaluating: 100%|████████████████████████████████████████████████████████████████████| 500/500 [00:01<00:00, 262.05it/s]
+> Accuracy for Raw (Imbalanced): 0.8440
+
+==================================================
+> Starting Experiment: Oversampled
+==================================================
+Loading weights: 100%|█| 100/100 [00:00<00:00, 2682.77it/s, Materializing param=distilbert.transformer.layer.5.sa_layer_
+DistilBertForSequenceClassification LOAD REPORT from: distilbert-base-uncased
+Key                     | Status     |
+------------------------+------------+-
+vocab_layer_norm.bias   | UNEXPECTED |
+vocab_transform.weight  | UNEXPECTED |
+vocab_projector.bias    | UNEXPECTED |
+vocab_transform.bias    | UNEXPECTED |
+vocab_layer_norm.weight | UNEXPECTED |
+classifier.weight       | MISSING    |
+classifier.bias         | MISSING    |
+pre_classifier.bias     | MISSING    |
+pre_classifier.weight   | MISSING    |
+
+Notes:
+- UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING       :those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+Epoch 1/6 [Train]: 100%|████████████████████████████████████████████████████████████| 2023/2023 [09:18<00:00,  3.62it/s]
+    > Train Loss: 0.7009 | Val Loss: 0.7214
+Epoch 2/6 [Train]: 100%|████████████████████████████████████████████████████████████| 2023/2023 [09:18<00:00,  3.62it/s]
+    > Train Loss: 0.2894 | Val Loss: 0.6295
+Epoch 3/6 [Train]: 100%|████████████████████████████████████████████████████████████| 2023/2023 [09:16<00:00,  3.64it/s]
+    > Train Loss: 0.1667 | Val Loss: 0.6395
+Epoch 4/6 [Train]: 100%|████████████████████████████████████████████████████████████| 2023/2023 [09:12<00:00,  3.66it/s]
+    > Train Loss: 0.0973 | Val Loss: 0.6514
+Epoch 5/6 [Train]: 100%|████████████████████████████████████████████████████████████| 2023/2023 [09:16<00:00,  3.64it/s]
+    > Train Loss: 0.0663 | Val Loss: 0.6394
+Epoch 6/6 [Train]: 100%|████████████████████████████████████████████████████████████| 2023/2023 [09:19<00:00,  3.61it/s]
+    > Train Loss: 0.0494 | Val Loss: 0.7534
+
+  > Evaluating on Test Set...
+Evaluating: 100%|████████████████████████████████████████████████████████████████████| 500/500 [00:02<00:00, 249.00it/s]
+> Accuracy for Oversampled: 0.8560
+
+==================================================
+> Starting Experiment: Undersampled
+==================================================
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights: 100%|█| 100/100 [00:00<00:00, 2541.26it/s, Materializing param=distilbert.transformer.layer.5.sa_layer_
+DistilBertForSequenceClassification LOAD REPORT from: distilbert-base-uncased
+Key                     | Status     |
+------------------------+------------+-
+vocab_layer_norm.bias   | UNEXPECTED |
+vocab_transform.weight  | UNEXPECTED |
+vocab_projector.bias    | UNEXPECTED |
+vocab_transform.bias    | UNEXPECTED |
+vocab_layer_norm.weight | UNEXPECTED |
+classifier.weight       | MISSING    |
+classifier.bias         | MISSING    |
+pre_classifier.bias     | MISSING    |
+pre_classifier.weight   | MISSING    |
+
+Notes:
+- UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING       :those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+Epoch 1/6 [Train]: 100%|██████████████████████████████████████████████████████████████| 106/106 [00:30<00:00,  3.46it/s]
+    > Train Loss: 1.4572 | Val Loss: 1.2625
+Epoch 2/6 [Train]: 100%|██████████████████████████████████████████████████████████████| 106/106 [00:30<00:00,  3.48it/s]
+    > Train Loss: 1.2015 | Val Loss: 1.1531
+Epoch 3/6 [Train]: 100%|██████████████████████████████████████████████████████████████| 106/106 [00:31<00:00,  3.41it/s]
+    > Train Loss: 1.0090 | Val Loss: 1.3232
+Epoch 4/6 [Train]: 100%|██████████████████████████████████████████████████████████████| 106/106 [00:31<00:00,  3.40it/s]
+    > Train Loss: 0.7607 | Val Loss: 1.1267
+Epoch 5/6 [Train]: 100%|██████████████████████████████████████████████████████████████| 106/106 [00:30<00:00,  3.47it/s]
+    > Train Loss: 0.5321 | Val Loss: 1.1892
+Epoch 6/6 [Train]: 100%|██████████████████████████████████████████████████████████████| 106/106 [00:30<00:00,  3.47it/s]
+    > Train Loss: 0.3297 | Val Loss: 1.5773
+
+  > Evaluating on Test Set...
+Evaluating: 100%|████████████████████████████████████████████████████████████████████| 500/500 [00:01<00:00, 257.67it/s]
+> Accuracy for Undersampled: 0.5040
+
+> Visualization saved as 'distilbert_metrics_visualization.png'

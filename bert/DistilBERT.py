@@ -9,6 +9,10 @@ from transformers import DistilBertTokenizer, DistilBertForSequenceClassificatio
 from sklearn.metrics import accuracy_score
 from tqdm import tqdm
 
+# Updated imports for modern PyTorch mixed precision
+from torch.amp import autocast
+from torch.cuda.amp import GradScaler
+
 # Load custom library
 if '__file__' in globals():
     base_path = os.path.dirname(__file__)
@@ -94,6 +98,9 @@ def run_experiment(experiment_name, train_ds, val_ds, test_ds, tokenizer, label2
     model.to(DEVICE)
     optimizer = torch.optim.AdamW(model.parameters(), lr=2e-5)
     
+    # Initialize GradScaler
+    scaler = GradScaler()
+    
     history = {'train_loss': [], 'val_loss': []}
     
     for epoch in range(EPOCHS):
@@ -105,12 +112,19 @@ def run_experiment(experiment_name, train_ds, val_ds, test_ds, tokenizer, label2
             b_input_ids, b_mask, b_labels = train_loader.next_batch()
             b_input_ids, b_mask, b_labels = b_input_ids.to(DEVICE), b_mask.to(DEVICE), b_labels.to(DEVICE)
             
-            model.zero_grad()
-            outputs = model(input_ids=b_input_ids, attention_mask=b_mask, labels=b_labels)
-            loss = outputs.loss
+            optimizer.zero_grad()
+            
+            # --- Updated Mixed Precision Forward Pass ---
+            with autocast(device_type=DEVICE):
+                outputs = model(input_ids=b_input_ids, attention_mask=b_mask, labels=b_labels)
+                loss = outputs.loss
+            
             total_train_loss += loss.item()
-            loss.backward()
-            optimizer.step()
+            
+            # --- Scaled Backward Pass ---
+            scaler.scale(loss).backward()
+            scaler.step(optimizer)
+            scaler.update()
             
         avg_train_loss = total_train_loss / len(train_loader)
         history['train_loss'].append(avg_train_loss)
@@ -123,7 +137,10 @@ def run_experiment(experiment_name, train_ds, val_ds, test_ds, tokenizer, label2
                 b_input_ids, b_mask, b_labels = val_loader.next_batch()
                 b_input_ids, b_mask, b_labels = b_input_ids.to(DEVICE), b_mask.to(DEVICE), b_labels.to(DEVICE)
                 
-                outputs = model(input_ids=b_input_ids, attention_mask=b_mask, labels=b_labels)
+                # --- Updated Mixed Precision Validation Forward Pass ---
+                with autocast(device_type=DEVICE):
+                    outputs = model(input_ids=b_input_ids, attention_mask=b_mask, labels=b_labels)
+                
                 total_val_loss += outputs.loss.item()
                 
         avg_val_loss = total_val_loss / len(val_loader)
@@ -142,8 +159,10 @@ def run_experiment(experiment_name, train_ds, val_ds, test_ds, tokenizer, label2
             text = f"Subject: {item['subject']}\nBody: {item['body']}"
             inputs = tokenizer(text, return_tensors="pt", truncation=True, max_length=MAX_LENGTH).to(DEVICE)
             
-            outputs = model(**inputs)
-            # The label with the highest probability is selected as the predicted class
+            # --- Updated Autocast during inference ---
+            with autocast(device_type=DEVICE):
+                outputs = model(**inputs)
+                
             prediction = torch.argmax(outputs.logits, dim=-1).item()
             
             y_true.append(label2id[item['queue']])
@@ -160,7 +179,6 @@ def plot_comprehensive_metrics(results):
     fig = plt.figure(figsize=(16, 10))
     epochs = range(1, EPOCHS + 1)
     
-    # Validation loss comparison
     ax1 = fig.add_subplot(221)
     markers = ['o', 's', '^']
     for idx, (name, metrics) in enumerate(results.items()):
@@ -171,7 +189,6 @@ def plot_comprehensive_metrics(results):
     ax1.grid(True, alpha=0.3)
     ax1.legend()
 
-    # Training loss comparison
     ax2 = fig.add_subplot(222)
     for idx, (name, metrics) in enumerate(results.items()):
         ax2.plot(epochs, metrics['train_loss'], label=name, marker=markers[idx], linewidth=2)
@@ -181,7 +198,6 @@ def plot_comprehensive_metrics(results):
     ax2.grid(True, alpha=0.3)
     ax2.legend()
 
-    # Accuracy chart
     ax3 = fig.add_subplot(212)
     names = list(results.keys())
     accuracies = [results[name]['final_accuracy'] * 100 for name in names]
