@@ -1,7 +1,5 @@
-import torch
 from datasets import load_dataset
 from collections import Counter
-import numpy as np
 
 RANDOM_SEED = 42
 
