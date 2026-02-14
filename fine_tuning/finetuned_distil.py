@@ -4,11 +4,10 @@ import numpy as np
 import matplotlib.pyplot as plt
 import random
 from collections import Counter
-from datasets import concatenate_datasets
 from transformers import GPT2Tokenizer, GPT2LMHeadModel
 from peft import get_peft_model, LoraConfig, TaskType
 from sklearn.metrics import accuracy_score, precision_recall_fscore_support
-from tqdm import tqdm  # <-- Added tqdm import
+from tqdm import tqdm
 
 # Load custom library
 if '__file__' in globals():
@@ -18,6 +17,7 @@ else:
 
 sys.path.append(os.path.abspath(os.path.join(base_path, '..')))
 from lib.datapreparation import load_and_prepare_data
+from lib.balancing import oversample_dataset, undersample_dataset
 
 MAX_LENGTH = 512
 BATCH_SIZE = 4
@@ -33,35 +33,6 @@ random.seed(RANDOM_SEED)
 np.random.seed(RANDOM_SEED)
 torch.manual_seed(RANDOM_SEED)
 
-# Data loading and balancing functions 
-def oversample_dataset(ds, seed=RANDOM_SEED):
-    classCounts = Counter(ds["queue"])
-    maxSize = max(classCounts.values())
-    balanced = []
-    
-    for queue in classCounts:
-        sub = ds.filter(lambda ex: ex["queue"] == queue)
-        n_repeats = maxSize // len(sub)
-        remainder = maxSize % len(sub)
-        
-        shards = [sub] * n_repeats
-        if remainder > 0:
-            shards.append(sub.shuffle(seed=seed).select(range(remainder)))
-            
-        balanced.append(concatenate_datasets(shards))
-        
-    return concatenate_datasets(balanced).shuffle(seed=seed)
-
-def undersample_dataset(ds, seed=RANDOM_SEED):
-    classCounts = Counter(ds["queue"])
-    minSize = min(classCounts.values())
-    balanced = []
-    
-    for queue in classCounts:
-        sub = ds.filter(lambda ex: ex["queue"] == queue)
-        balanced.append(sub.shuffle(seed=seed).select(range(minSize)))
-        
-    return concatenate_datasets(balanced).shuffle(seed=seed)
 
 # DataLoader 
 class EmailDataLoader:
