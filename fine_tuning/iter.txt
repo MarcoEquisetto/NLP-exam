@@ -1,7 +1,0 @@
-initial implementation accuracy: 50%
-
-eof + right truncation accuracy: 55%
-
-dataset balancing: 59%
-
-After prompt optimization: 69.50%
