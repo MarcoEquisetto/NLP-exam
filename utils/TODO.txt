@@ -9,3 +9,5 @@ TODO:
 
 - FARE I COMMIT SU GITHUB!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! <-------------------- <--- <---- <- !
 
+
+- Controllare come salvare le istanze di modello da caricare poi su collab

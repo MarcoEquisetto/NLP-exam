@@ -114,7 +114,7 @@ def init_fresh_model():
     peft_config = LoraConfig(
         task_type=TaskType.CAUSAL_LM, 
         inference_mode=False, 
-        r=8, 
+        r=8,
         lora_alpha=32,
         lora_dropout=0.1,
         target_modules=["c_attn"]
