@@ -6,7 +6,7 @@ import random
 from collections import Counter
 from transformers import GPT2Tokenizer, GPT2LMHeadModel
 from peft import get_peft_model, LoraConfig, TaskType
-from sklearn.metrics import accuracy_score, precision_recall_fscore_support
+from sklearn.metrics import accuracy_score, precision_recall_fscore_support, classification_report
 from tqdm import tqdm
 
 # Load custom library
@@ -214,6 +214,11 @@ def run_experiment(experiment_name, train_ds, val_ds, test_ds, tokenizer):
         zero_division=0
     )
     
+    print(f"\n{'-'*50}")
+    print(f"> Classification Report: {experiment_name}")
+    print(classification_report(y_true, y_pred, labels=TARGET_QUEUES, digits=4, zero_division=0))
+    print(f"{'-'*50}")
+
     print(f"> Metrics for {experiment_name}:")
     print(f"Accuracy: {acc:.4f} | F1: {f1:.4f} | Recall: {recall:.4f} | Precision: {precision:.4f}")
 
