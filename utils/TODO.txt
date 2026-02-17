@@ -11,3 +11,6 @@ TODO:
 
 
 - Controllare come salvare le istanze di modello da caricare poi su collab
+
+- rimuovere dead code da distilbert
+- mostrare accuracy intra class per fine_tune and bert (classification_report)
