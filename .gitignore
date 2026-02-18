@@ -1,1 +1,4 @@
 lib/__pycache__/
+bert/results_Oversampled/
+bert/results_Raw_(Imbalanced)/
+bert/results_Undersampled/
