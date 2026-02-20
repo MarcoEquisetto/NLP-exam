@@ -21,7 +21,7 @@ from lib.balancing import oversample_dataset, undersample_dataset
 
 MAX_LENGTH = 512
 BATCH_SIZE = 4
-EPOCHS = 1
+EPOCHS = 3
 RANDOM_SEED = 42
 TARGET_QUEUES = ["Technical Support", "Customer Service", "Billing and Payments", "Sales and Pre-Sales", "General Inquiry"]
 
@@ -134,23 +134,31 @@ def run_experiment(experiment_name, train_ds, val_ds, test_ds, tokenizer):
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)
     
     # Training Loop
+    train_losses = []
+    val_losses = []
     for epoch in range(EPOCHS):
         model.train()
         print(f"  > Epoch {epoch+1}/{EPOCHS}")
         train_loader.reset()
-        
+        running_train_loss = 0
         # Added tqdm progress bar for training
         for i in tqdm(range(len(train_loader)), desc="Training"):
             x, mask, labels = train_loader.next_batch()
             x, mask, labels = x.to(DEVICE), mask.to(DEVICE), labels.to(DEVICE)
-            
             optimizer.zero_grad()
             outputs = model(input_ids=x, attention_mask=mask, labels=labels)
             loss = outputs.loss
             loss.backward()
             optimizer.step()
+            running_train_loss += loss.item()
+        avg_train_loss = running_train_loss / len(train_loader)
+        train_losses.append(avg_train_loss)
 
-        # Validation loop
+        # Validation loop with time/memory tracking
+        import time, psutil
+        val_start_time = time.time()
+        val_process = psutil.Process(os.getpid())
+        val_mem_before = val_process.memory_info().rss / (1024 ** 2)
         model.eval()
         val_loss = 0
         with torch.no_grad():
@@ -158,11 +166,15 @@ def run_experiment(experiment_name, train_ds, val_ds, test_ds, tokenizer):
             for i in tqdm(range(len(val_loader)), desc="Validating", leave=False):
                 x_val, mask_val, labels_val = val_loader.next_batch()
                 x_val, mask_val, labels_val = x_val.to(DEVICE), mask_val.to(DEVICE), labels_val.to(DEVICE)
-                
                 outputs = model(input_ids=x_val, attention_mask=mask_val, labels=labels_val)
                 val_loss += outputs.loss.item()
-                
-        print(f"    > Validation Loss: {val_loss / len(val_loader):.4f}")
+        avg_val_loss = val_loss / len(val_loader)
+        val_losses.append(avg_val_loss)
+        val_elapsed = time.time() - val_start_time
+        val_mem_after = val_process.memory_info().rss / (1024 ** 2)
+        print(f"    > Training Loss: {avg_train_loss:.4f} | Validation Loss: {avg_val_loss:.4f}")
+        print(f"    [Resource Usage] Validation time: {val_elapsed:.2f} seconds")
+        print(f"    [Resource Usage] Memory used: {val_mem_after - val_mem_before:.2f} MB (delta), {val_mem_after:.2f} MB (final)")
 
     # Evaluation Loop
     print("\n  > Evaluating on Test Set...")
@@ -225,34 +237,51 @@ def run_experiment(experiment_name, train_ds, val_ds, test_ds, tokenizer):
     return {"accuracy": acc, "f1": f1, "recall": recall, "precision": precision, "support": support}
 
 def plot_results(results):
+    # Colors to match Bert's plot
+    colors = ['#2ecc71', '#e74c3c', '#3498db']
     labels = list(results.keys())
-    acc = [results[l]['accuracy'] for l in labels]
-    f1 = [results[l]['f1'] for l in labels]
-    recall = [results[l]['recall'] for l in labels]
-    
-    x = np.arange(len(labels))
-    width = 0.25
-    
-    fig, ax = plt.subplots(figsize=(10, 6))
-    ax.bar(x - width, acc, width, label='Accuracy', color='#4C72B0')
-    ax.bar(x, f1, width, label='F1 Score (Weighted)', color='#55A868')
-    ax.bar(x + width, recall, width, label='Recall (Weighted)', color='#C44E52')
-    
-    ax.set_ylabel('Scores')
-    # Updated chart title
-    ax.set_title('DistilGPT-2 LoRA Performance by Data Balancing Strategy')
-    ax.set_xticks(x)
-    ax.set_xticklabels(labels)
-    ax.legend(loc='lower right')
-    ax.set_ylim(0, 1.1)
-    
-    for container in ax.containers:
-        ax.bar_label(container, fmt='%.3f', padding=3)
-        
+    epochs = range(1, len(next(iter(results.values()))['train_loss']) + 1)
+
+    fig = plt.figure(figsize=(16, 10))
+
+    # Validation Loss Comparison
+    ax1 = fig.add_subplot(221)
+    markers = ['o', 's', '^']
+    for idx, name in enumerate(labels):
+        ax1.plot(epochs, results[name]['val_loss'], label=name, marker=markers[idx],
+                 linewidth=2, markersize=8, color=colors[idx])
+    ax1.set_title('Validation Loss Comparison', fontsize=14, fontweight='bold')
+    ax1.set_xlabel('Epoch', fontsize=12)
+    ax1.set_ylabel('Validation Loss', fontsize=12)
+    ax1.grid(True, alpha=0.3)
+    ax1.legend()
+
+    # Training Loss Comparison
+    ax2 = fig.add_subplot(222)
+    for idx, name in enumerate(labels):
+        ax2.plot(epochs, results[name]['train_loss'], label=name, marker=markers[idx],
+                 linewidth=2, color=colors[idx])
+    ax2.set_title('Training Loss Comparison', fontsize=14, fontweight='bold')
+    ax2.set_xlabel('Epoch', fontsize=12)
+    ax2.set_ylabel('Training Loss', fontsize=12)
+    ax2.grid(True, alpha=0.3)
+    ax2.legend()
+
+    # Final Model Accuracy
+    ax3 = fig.add_subplot(212)
+    accuracies = [results[name]['accuracy'] * 100 for name in labels]
+    bars = ax3.bar(labels, accuracies, color=colors, edgecolor='black', linewidth=1.5)
+    ax3.set_title('Final Model Accuracy (%)', fontsize=14, fontweight='bold')
+    ax3.set_ylim(0, 100)
+    ax3.grid(True, axis='y', alpha=0.3)
+    for bar in bars:
+        height = bar.get_height()
+        ax3.text(bar.get_x() + bar.get_width()/2., height + 1,
+                f'{height:.2f}%', ha='center', va='bottom', fontweight='bold', fontsize=12)
+
     plt.tight_layout()
-    # Updated output filename
-    plt.savefig('distilgpt2_balancing_comparison.png')
-    print("\n> Graph successfully saved as 'distilgpt2_balancing_comparison.png'")
+    plt.savefig('distilgpt2_metrics_visualization.png', dpi=300)
+    print("\n> Visualization saved as 'distilgpt2_metrics_visualization.png'")
 
 # Main 
 if __name__ == "__main__":
