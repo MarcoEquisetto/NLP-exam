@@ -121,24 +121,42 @@ def run_experiment(experiment_name, train_ds, val_ds, test_ds, tokenizer, label2
 
     # Test Evaluation and Classification Report
     print("\n  > Evaluating on Test Set...")
+    import time, psutil
+    eval_start_time = time.time()
+    eval_process = psutil.Process(os.getpid())
+    eval_mem_before = eval_process.memory_info().rss / (1024 ** 2)
     predictions_output = trainer.predict(test_tokenized)
-    
+    eval_elapsed = time.time() - eval_start_time
+    eval_mem_after = eval_process.memory_info().rss / (1024 ** 2)
+
     # Extract predictions and true labels
     preds = np.argmax(predictions_output.predictions, axis=-1)
     true_labels = predictions_output.label_ids
-    
+
     acc = accuracy_score(true_labels, preds)
-    
+    from sklearn.metrics import precision_recall_fscore_support
+    precision, recall, f1, support = precision_recall_fscore_support(
+        true_labels, preds, average='weighted', zero_division=0
+    )
+
     # Reconstruct target names in the correct ID order for the report
     target_names = [label for label, idx in sorted(label2id.items(), key=lambda item: item[1])]
-    
+
     print(f"\n{'-'*50}")
     print(f"> Classification Report: {experiment_name}")
     print(f"{'-'*50}")
     print(classification_report(true_labels, preds, target_names=target_names, digits=4))
-    
-    print(f"> Overall Accuracy for {experiment_name}: {acc:.4f}")
+
+    print(f"> Metrics for {experiment_name}:")
+    print(f"Accuracy: {acc:.4f} | F1: {f1:.4f} | Recall: {recall:.4f} | Precision: {precision:.4f}")
+    print(f"    [Resource Usage] Evaluation time: {eval_elapsed:.2f} seconds")
+    print(f"    [Resource Usage] Memory used: {eval_mem_after - eval_mem_before:.2f} MB (delta), {eval_mem_after:.2f} MB (final)")
+
     history['final_accuracy'] = acc
+    history['final_f1'] = f1
+    history['final_recall'] = recall
+    history['final_precision'] = precision
+    history['final_support'] = support
 
     return history
 
