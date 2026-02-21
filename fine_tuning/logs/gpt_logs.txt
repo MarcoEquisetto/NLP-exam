@@ -1,6 +1,5 @@
 Using device: cuda
 > Loading raw data...
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 Label distribution (train):
 Counter({'Technical Support': 6476, 'Customer Service': 3471, 'Billing and Payments': 2307, 'Sales and Pre-Sales': 655, 'General Inquiry': 340})
 
@@ -12,7 +11,7 @@ Counter({'Technical Support': 6476, 'Customer Service': 3471, 'Billing and Payme
 > Starting Experiment: Raw (Unbalanced)
 ==================================================
 Training distribution: Counter({'Technical Support': 6476, 'Customer Service': 3471, 'Billing and Payments': 2307, 'Sales and Pre-Sales': 655, 'General Inquiry': 340})
-Loading weights: 100%|██████████████████| 148/148 [00:00<00:00, 1655.07it/s, Materializing param=transformer.wte.weight]
+Loading weights: 100%|██████████████████| 148/148 [00:00<00:00, 3220.18it/s, Materializing param=transformer.wte.weight]
 GPT2LMHeadModel LOAD REPORT from: gpt2
 Key                  | Status     |  |
 ---------------------+------------+--+-
@@ -22,36 +21,49 @@ Notes:
 - UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
 /home/marco/miniconda3/envs/build-nanogpt/lib/python3.10/site-packages/peft/tuners/lora/layer.py:2285: UserWarning: fan_in_fan_out is set to False but the target module is `Conv1D`. Setting fan_in_fan_out to True.
   warnings.warn(
-  > Epoch 1/1
-Training: 100%|█████████████████████████████████████████████████████████████████████| 3312/3312 [09:41<00:00,  5.69it/s]
-    > Validation Loss: 0.1247
+  > Epoch 1/3
+Training: 100%|█████████████████████████████████████████████████████████████████████| 3312/3312 [10:09<00:00,  5.44it/s]
+    > Training Loss: 0.1677 | Validation Loss: 0.1246
+    [Resource Usage] Validation time: 32.81 seconds
+    [Resource Usage] Memory used: 0.16 MB (delta), 1125.14 MB (final)
+  > Epoch 2/3
+Training: 100%|█████████████████████████████████████████████████████████████████████| 3312/3312 [10:11<00:00,  5.42it/s]
+    > Training Loss: 0.1289 | Validation Loss: 0.1168
+    [Resource Usage] Validation time: 32.88 seconds
+    [Resource Usage] Memory used: 0.00 MB (delta), 1125.14 MB (final)
+  > Epoch 3/3
+Training: 100%|█████████████████████████████████████████████████████████████████████| 3312/3312 [09:57<00:00,  5.54it/s]
+    > Training Loss: 0.1206 | Validation Loss: 0.1166
+    [Resource Usage] Validation time: 28.04 seconds
+    [Resource Usage] Memory used: 0.00 MB (delta), 1125.14 MB (final)
 
   > Evaluating on Test Set...
-Evaluating: 100%|█████████████████████████████████████████████████████████████████████| 200/200 [00:06<00:00, 32.05it/s]
+Evaluating: 100%|█████████████████████████████████████████████████████████████████████| 200/200 [00:05<00:00, 36.38it/s]
 
 --------------------------------------------------
 > Classification Report: Raw (Unbalanced)
                       precision    recall  f1-score   support
 
-   Technical Support     0.6178    0.9798    0.7578        99
-    Customer Service     0.8421    0.2857    0.4267        56
+   Technical Support     0.7395    0.8889    0.8073        99
+    Customer Service     0.6316    0.6429    0.6372        56
 Billing and Payments     0.9167    0.7097    0.8000        31
  Sales and Pre-Sales     0.0000    0.0000    0.0000        12
      General Inquiry     0.0000    0.0000    0.0000         2
 
-            accuracy                         0.6750       200
-           macro avg     0.4753    0.3950    0.3969       200
-        weighted avg     0.6837    0.6750    0.6186       200
+            accuracy                         0.7300       200
+           macro avg     0.4575    0.4483    0.4489       200
+        weighted avg     0.6850    0.7300    0.7020       200
 
 --------------------------------------------------
 > Metrics for Raw (Unbalanced):
-Accuracy: 0.6750 | F1: 0.6186 | Recall: 0.6750 | Precision: 0.6837
+Accuracy: 0.7300 | F1: 0.7020 | Recall: 0.7300 | Precision: 0.6850
 
 ==================================================
 > Starting Experiment: Oversampled
 ==================================================
 Training distribution: Counter({'Billing and Payments': 6476, 'General Inquiry': 6476, 'Technical Support': 6476, 'Customer Service': 6476, 'Sales and Pre-Sales': 6476})
-Loading weights: 100%|██████████████████| 148/148 [00:00<00:00, 2709.37it/s, Materializing param=transformer.wte.weight]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights: 100%|██████████████████| 148/148 [00:00<00:00, 2992.97it/s, Materializing param=transformer.wte.weight]
 GPT2LMHeadModel LOAD REPORT from: gpt2
 Key                  | Status     |  |
 ---------------------+------------+--+-
@@ -61,36 +73,48 @@ Notes:
 - UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
 /home/marco/miniconda3/envs/build-nanogpt/lib/python3.10/site-packages/peft/tuners/lora/layer.py:2285: UserWarning: fan_in_fan_out is set to False but the target module is `Conv1D`. Setting fan_in_fan_out to True.
   warnings.warn(
-  > Epoch 1/1
-Training: 100%|█████████████████████████████████████████████████████████████████████| 8095/8095 [24:07<00:00,  5.59it/s]
-    > Validation Loss: 0.1386
+  > Epoch 1/3
+Training: 100%|█████████████████████████████████████████████████████████████████████| 8095/8095 [21:11<00:00,  6.37it/s]
+    > Training Loss: 0.1634 | Validation Loss: 0.1619
+    [Resource Usage] Validation time: 28.09 seconds
+    [Resource Usage] Memory used: 0.00 MB (delta), 1197.08 MB (final)
+  > Epoch 2/3
+Training: 100%|█████████████████████████████████████████████████████████████████████| 8095/8095 [21:13<00:00,  6.35it/s]
+    > Training Loss: 0.0944 | Validation Loss: 0.1123
+    [Resource Usage] Validation time: 28.01 seconds
+    [Resource Usage] Memory used: 0.00 MB (delta), 1197.08 MB (final)
+  > Epoch 3/3
+Training: 100%|█████████████████████████████████████████████████████████████████████| 8095/8095 [22:06<00:00,  6.10it/s]
+    > Training Loss: 0.0688 | Validation Loss: 0.1167
+    [Resource Usage] Validation time: 32.10 seconds
+    [Resource Usage] Memory used: 0.00 MB (delta), 1197.08 MB (final)
 
   > Evaluating on Test Set...
-Evaluating: 100%|█████████████████████████████████████████████████████████████████████| 200/200 [00:06<00:00, 31.41it/s]
+Evaluating: 100%|█████████████████████████████████████████████████████████████████████| 200/200 [00:06<00:00, 29.56it/s]
 
 --------------------------------------------------
 > Classification Report: Oversampled
                       precision    recall  f1-score   support
 
-   Technical Support     0.7848    0.6263    0.6966        99
-    Customer Service     0.4603    0.5179    0.4874        56
-Billing and Payments     0.9583    0.7419    0.8364        31
- Sales and Pre-Sales     0.3333    0.5833    0.4242        12
-     General Inquiry     0.1538    1.0000    0.2667         2
+   Technical Support     0.9608    0.4949    0.6533        99
+    Customer Service     0.4945    0.8036    0.6122        56
+Billing and Payments     0.6216    0.7419    0.6765        31
+ Sales and Pre-Sales     0.5000    0.6667    0.5714        12
+     General Inquiry     0.4000    1.0000    0.5714         2
 
-            accuracy                         0.6150       200
-           macro avg     0.5381    0.6939    0.5423       200
-        weighted avg     0.6875    0.6150    0.6391       200
+            accuracy                         0.6350       200
+           macro avg     0.5954    0.7414    0.6170       200
+        weighted avg     0.7444    0.6350    0.6397       200
 
 --------------------------------------------------
 > Metrics for Oversampled:
-Accuracy: 0.6150 | F1: 0.6391 | Recall: 0.6150 | Precision: 0.6875
+Accuracy: 0.6350 | F1: 0.6397 | Recall: 0.6350 | Precision: 0.7444
 
 ==================================================
 > Starting Experiment: Undersampled
 ==================================================
 Training distribution: Counter({'Sales and Pre-Sales': 340, 'Billing and Payments': 340, 'General Inquiry': 340, 'Customer Service': 340, 'Technical Support': 340})
-Loading weights: 100%|██████████████████| 148/148 [00:00<00:00, 3096.34it/s, Materializing param=transformer.wte.weight]
+Loading weights: 100%|██████████████████| 148/148 [00:00<00:00, 2968.94it/s, Materializing param=transformer.wte.weight]
 GPT2LMHeadModel LOAD REPORT from: gpt2
 Key                  | Status     |  |
 ---------------------+------------+--+-
@@ -100,27 +124,41 @@ Notes:
 - UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
 /home/marco/miniconda3/envs/build-nanogpt/lib/python3.10/site-packages/peft/tuners/lora/layer.py:2285: UserWarning: fan_in_fan_out is set to False but the target module is `Conv1D`. Setting fan_in_fan_out to True.
   warnings.warn(
-  > Epoch 1/1
-Training: 100%|███████████████████████████████████████████████████████████████████████| 425/425 [01:11<00:00,  5.92it/s]
-    > Validation Loss: 0.1711
+  > Epoch 1/3
+Training: 100%|███████████████████████████████████████████████████████████████████████| 425/425 [01:16<00:00,  5.56it/s]
+    > Training Loss: 0.3793 | Validation Loss: 0.1896
+    [Resource Usage] Validation time: 32.19 seconds
+    [Resource Usage] Memory used: 0.00 MB (delta), 1197.14 MB (final)
+  > Epoch 2/3
+Training: 100%|███████████████████████████████████████████████████████████████████████| 425/425 [01:16<00:00,  5.53it/s]
+    > Training Loss: 0.1958 | Validation Loss: 0.2018
+    [Resource Usage] Validation time: 32.23 seconds
+    [Resource Usage] Memory used: 0.00 MB (delta), 1197.14 MB (final)
+  > Epoch 3/3
+Training: 100%|███████████████████████████████████████████████████████████████████████| 425/425 [01:16<00:00,  5.56it/s]
+    > Training Loss: 0.1832 | Validation Loss: 0.1527
+    [Resource Usage] Validation time: 32.12 seconds
+    [Resource Usage] Memory used: 0.00 MB (delta), 1197.14 MB (final)
 
   > Evaluating on Test Set...
-Evaluating: 100%|█████████████████████████████████████████████████████████████████████| 200/200 [00:05<00:00, 34.43it/s]
+Evaluating: 100%|█████████████████████████████████████████████████████████████████████| 200/200 [00:06<00:00, 30.65it/s]
 
 --------------------------------------------------
 > Classification Report: Undersampled
                       precision    recall  f1-score   support
 
-   Technical Support     0.7821    0.6162    0.6893        99
-    Customer Service     0.3636    0.2857    0.3200        56
-Billing and Payments     0.5714    0.7742    0.6575        31
- Sales and Pre-Sales     0.0000    0.0000    0.0000        12
-     General Inquiry     0.0303    0.5000    0.0571         2
+   Technical Support     0.7558    0.6566    0.7027        99
+    Customer Service     0.4127    0.4643    0.4370        56
+Billing and Payments     0.9167    0.7097    0.8000        31
+ Sales and Pre-Sales     0.1333    0.1667    0.1481        12
+     General Inquiry     0.0000    0.0000    0.0000         2
 
-            accuracy                         0.5100       200
-           macro avg     0.3495    0.4352    0.3448       200
-        weighted avg     0.5778    0.5100    0.5333       200
+            accuracy                         0.5750       200
+           macro avg     0.4437    0.3994    0.4176       200
+        weighted avg     0.6398    0.5750    0.6031       200
 
 --------------------------------------------------
 > Metrics for Undersampled:
-Accuracy: 0.5100 | F1: 0.5333 | Recall: 0.5100 | Precision: 0.5778
+Accuracy: 0.5750 | F1: 0.6031 | Recall: 0.5750 | Precision: 0.6398
+
+> Visualization saved as 'gpt2lora_metrics_visualization.png'

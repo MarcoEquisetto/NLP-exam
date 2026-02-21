@@ -234,7 +234,15 @@ def run_experiment(experiment_name, train_ds, val_ds, test_ds, tokenizer):
     print(f"> Metrics for {experiment_name}:")
     print(f"Accuracy: {acc:.4f} | F1: {f1:.4f} | Recall: {recall:.4f} | Precision: {precision:.4f}")
 
-    return {"accuracy": acc, "f1": f1, "recall": recall, "precision": precision, "support": support}
+    return {
+        "accuracy": acc,
+        "f1": f1,
+        "recall": recall,
+        "precision": precision,
+        "support": support,
+        "train_loss": train_losses,
+        "val_loss": val_losses
+    }
 
 def plot_results(results):
     # Colors to match Bert's plot
