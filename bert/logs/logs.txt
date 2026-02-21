@@ -1,6 +1,5 @@
 > Using device: cuda
 > Loading raw data...
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 Label distribution (train):
 Counter({'Technical Support': 6476, 'Customer Service': 3471, 'Billing and Payments': 2307, 'Sales and Pre-Sales': 655, 'General Inquiry': 340})
 > Balancing datasets...
@@ -8,27 +7,26 @@ Counter({'Technical Support': 6476, 'Customer Service': 3471, 'Billing and Payme
 > Performing oversampling to balance classes...
 
 > Performing undersampling to balance classes...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 
 ==================================================
 > Starting Experiment: Raw (Imbalanced)
 ==================================================
   > Tokenizing datasets...
-Map: 100%|███████████████████████████████████████████████████████████████| 13249/13249 [00:01<00:00, 7628.47 examples/s]
-Map: 100%|█████████████████████████████████████████████████████████████████| 1656/1656 [00:00<00:00, 8236.89 examples/s]
-Map: 100%|███████████████████████████████████████████████████████████████████| 500/500 [00:00<00:00, 7815.75 examples/s]
-Loading weights: 100%|█| 100/100 [00:00<00:00, 1525.66it/s, Materializing param=distilbert.transformer.layer.5.sa_layer_
+Map: 100%|█████████████████████████████████████████████████████████████████| 1656/1656 [00:00<00:00, 6853.92 examples/s]
+Loading weights: 100%|█| 100/100 [00:00<00:00, 1584.56it/s, Materializing param=distilbert.transformer.layer.5.sa_layer_
 DistilBertForSequenceClassification LOAD REPORT from: distilbert-base-uncased
 Key                     | Status     |
 ------------------------+------------+-
-vocab_projector.bias    | UNEXPECTED |
-vocab_transform.bias    | UNEXPECTED |
-vocab_layer_norm.bias   | UNEXPECTED |
 vocab_transform.weight  | UNEXPECTED |
+vocab_layer_norm.bias   | UNEXPECTED |
+vocab_projector.bias    | UNEXPECTED |
 vocab_layer_norm.weight | UNEXPECTED |
-pre_classifier.weight   | MISSING    |
-classifier.bias         | MISSING    |
+vocab_transform.bias    | UNEXPECTED |
 classifier.weight       | MISSING    |
+classifier.bias         | MISSING    |
 pre_classifier.bias     | MISSING    |
+pre_classifier.weight   | MISSING    |
 
 Notes:
 - UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
@@ -36,30 +34,30 @@ Notes:
 
   > Training...
 {'loss': '0.9452', 'grad_norm': '2.224', 'learning_rate': '1.667e-05', 'epoch': '1'}
-{'eval_loss': '0.8824', 'eval_accuracy': '0.6564', 'eval_runtime': '8.944', 'eval_samples_per_second': '185.1', 'eval_steps_per_second': '11.63', 'epoch': '1'}
-Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.23s/it]
- 24%|██████████████████▉                                                            | 1195/4974 [05:49<17:05,  3.69it/s]{'loss': '0.775', 'grad_norm': '1.733', 'learning_rate': '1.334e-05', 'epoch': '2'}
-{'eval_loss': '0.7618', 'eval_accuracy': '0.7107', 'eval_runtime': '8.943', 'eval_samples_per_second': '185.2', 'eval_steps_per_second': '11.63', 'epoch': '2'}
-Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.33s/it]
-{'loss': '0.6044', 'grad_norm': '1.518', 'learning_rate': '1e-05', 'epoch': '3'}
-{'eval_loss': '0.6703', 'eval_accuracy': '0.7615', 'eval_runtime': '8.942', 'eval_samples_per_second': '185.2', 'eval_steps_per_second': '11.63', 'epoch': '3'}
-Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.28s/it]
-{'loss': '0.457', 'grad_norm': '0.9237', 'learning_rate': '6.671e-06', 'epoch': '4'}
-{'eval_loss': '0.6401', 'eval_accuracy': '0.7808', 'eval_runtime': '8.95', 'eval_samples_per_second': '185', 'eval_steps_per_second': '11.62', 'epoch': '4'}
-Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:03<00:00,  3.54s/it]
-{'loss': '0.349', 'grad_norm': '0.2615', 'learning_rate': '3.337e-06', 'epoch': '5'}
-{'eval_loss': '0.6513', 'eval_accuracy': '0.805', 'eval_runtime': '8.95', 'eval_samples_per_second': '185', 'eval_steps_per_second': '11.62', 'epoch': '5'}
-Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.40s/it]
-{'loss': '0.2742', 'grad_norm': '2.36', 'learning_rate': '4.021e-09', 'epoch': '6'}
-{'eval_loss': '0.6578', 'eval_accuracy': '0.8104', 'eval_runtime': '8.952', 'eval_samples_per_second': '185', 'eval_steps_per_second': '11.62', 'epoch': '6'}
+{'eval_loss': '0.8824', 'eval_accuracy': '0.6564', 'eval_runtime': '9.003', 'eval_samples_per_second': '183.9', 'eval_steps_per_second': '11.55', 'epoch': '1'}
+Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.32s/it]
+{'loss': '0.775', 'grad_norm': '1.718', 'learning_rate': '1.334e-05', 'epoch': '2'}
+{'eval_loss': '0.762', 'eval_accuracy': '0.7077', 'eval_runtime': '9.126', 'eval_samples_per_second': '181.5', 'eval_steps_per_second': '11.4', 'epoch': '2'}
+Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.18s/it]
+{'loss': '0.6045', 'grad_norm': '1.508', 'learning_rate': '1e-05', 'epoch': '3'}
+{'eval_loss': '0.6705', 'eval_accuracy': '0.7627', 'eval_runtime': '9.098', 'eval_samples_per_second': '182', 'eval_steps_per_second': '11.43', 'epoch': '3'}
 Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.30s/it]
+{'loss': '0.4568', 'grad_norm': '0.9952', 'learning_rate': '6.671e-06', 'epoch': '4'}
+{'eval_loss': '0.6395', 'eval_accuracy': '0.7796', 'eval_runtime': '9.128', 'eval_samples_per_second': '181.4', 'eval_steps_per_second': '11.39', 'epoch': '4'}
+Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.61s/it]
+{'loss': '0.3484', 'grad_norm': '0.2573', 'learning_rate': '3.337e-06', 'epoch': '5'}
+{'eval_loss': '0.6516', 'eval_accuracy': '0.8031', 'eval_runtime': '8.911', 'eval_samples_per_second': '185.8', 'eval_steps_per_second': '11.67', 'epoch': '5'}
+Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.16s/it]
+{'loss': '0.2741', 'grad_norm': '2.463', 'learning_rate': '4.021e-09', 'epoch': '6'}
+{'eval_loss': '0.6572', 'eval_accuracy': '0.8122', 'eval_runtime': '9.014', 'eval_samples_per_second': '183.7', 'eval_steps_per_second': '11.54', 'epoch': '6'}
+Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.25s/it]
 There were missing keys in the checkpoint model loaded: ['distilbert.embeddings.LayerNorm.weight', 'distilbert.embeddings.LayerNorm.bias'].
 There were unexpected keys in the checkpoint model loaded: ['distilbert.embeddings.LayerNorm.beta', 'distilbert.embeddings.LayerNorm.gamma'].
-{'train_runtime': '1448', 'train_samples_per_second': '54.9', 'train_steps_per_second': '3.435', 'train_loss': '0.5675', 'epoch': '6'}
-100%|███████████████████████████████████████████████████████████████████████████████| 4974/4974 [24:08<00:00,  3.43it/s]
+{'train_runtime': '1446', 'train_samples_per_second': '54.97', 'train_steps_per_second': '3.44', 'train_loss': '0.5674', 'epoch': '6'}
+100%|███████████████████████████████████████████████████████████████████████████████| 4974/4974 [24:06<00:00,  3.44it/s]
 
   > Evaluating on Test Set...
-100%|███████████████████████████████████████████████████████████████████████████████████| 32/32 [00:02<00:00, 12.32it/s]
+100%|███████████████████████████████████████████████████████████████████████████████████| 32/32 [00:02<00:00, 12.23it/s]
 
 --------------------------------------------------
 > Classification Report: Raw (Imbalanced)
@@ -69,100 +67,104 @@ There were unexpected keys in the checkpoint model loaded: ['distilbert.embeddin
 Billing and Payments     0.9459    0.8434    0.8917        83
     Customer Service     0.6351    0.7520    0.6886       125
      General Inquiry     0.6667    0.1818    0.2857        11
- Sales and Pre-Sales     0.7500    0.3871    0.5106        31
-   Technical Support     0.8417    0.8720    0.8566       250
+ Sales and Pre-Sales     0.8000    0.3871    0.5217        31
+   Technical Support     0.8423    0.8760    0.8588       250
 
-            accuracy                         0.7920       500
-           macro avg     0.7679    0.6073    0.6467       500
-        weighted avg     0.7978    0.7920    0.7864       500
+            accuracy                         0.7940       500
+           macro avg     0.7780    0.6081    0.6493       500
+        weighted avg     0.8012    0.7940    0.7882       500
 
-> Overall Accuracy for Raw (Imbalanced): 0.7920
+> Metrics for Raw (Imbalanced):
+Accuracy: 0.7940 | F1: 0.7882 | Recall: 0.7940 | Precision: 0.8012
+    [Resource Usage] Evaluation time: 2.86 seconds
+    [Resource Usage] Memory used: 0.94 MB (delta), 1297.75 MB (final)
 
 ==================================================
 > Starting Experiment: Oversampled
 ==================================================
   > Tokenizing datasets...
-Map: 100%|███████████████████████████████████████████████████████████████| 32380/32380 [00:04<00:00, 7787.73 examples/s]
-Loading weights: 100%|█| 100/100 [00:00<00:00, 3036.34it/s, Materializing param=distilbert.transformer.layer.5.sa_layer_
+Loading weights: 100%|█| 100/100 [00:00<00:00, 2926.35it/s, Materializing param=distilbert.transformer.layer.5.sa_layer_
 DistilBertForSequenceClassification LOAD REPORT from: distilbert-base-uncased
 Key                     | Status     |
 ------------------------+------------+-
-vocab_projector.bias    | UNEXPECTED |
-vocab_transform.bias    | UNEXPECTED |
-vocab_layer_norm.bias   | UNEXPECTED |
 vocab_transform.weight  | UNEXPECTED |
+vocab_layer_norm.bias   | UNEXPECTED |
+vocab_projector.bias    | UNEXPECTED |
 vocab_layer_norm.weight | UNEXPECTED |
-pre_classifier.weight   | MISSING    |
-classifier.bias         | MISSING    |
+vocab_transform.bias    | UNEXPECTED |
 classifier.weight       | MISSING    |
+classifier.bias         | MISSING    |
 pre_classifier.bias     | MISSING    |
+pre_classifier.weight   | MISSING    |
 
 Notes:
 - UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
 - MISSING       :those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
 
   > Training...
-{'loss': '0.7146', 'grad_norm': '9.597', 'learning_rate': '1.667e-05', 'epoch': '1'}
-{'eval_loss': '0.8007', 'eval_accuracy': '0.6957', 'eval_runtime': '8.987', 'eval_samples_per_second': '184.3', 'eval_steps_per_second': '11.57', 'epoch': '1'}
-Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.33s/it]
-{'loss': '0.2775', 'grad_norm': '13.16', 'learning_rate': '1.333e-05', 'epoch': '2'}
-{'eval_loss': '0.6769', 'eval_accuracy': '0.7862', 'eval_runtime': '8.298', 'eval_samples_per_second': '199.6', 'eval_steps_per_second': '12.53', 'epoch': '2'}
-Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.26s/it]
-{'loss': '0.1454', 'grad_norm': '1.49', 'learning_rate': '1e-05', 'epoch': '3'}
-{'eval_loss': '0.8087', 'eval_accuracy': '0.8188', 'eval_runtime': '8.307', 'eval_samples_per_second': '199.3', 'eval_steps_per_second': '12.52', 'epoch': '3'}
-Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.34s/it]
-{'loss': '0.07999', 'grad_norm': '1.307', 'learning_rate': '6.668e-06', 'epoch': '4'}
-{'eval_loss': '0.9134', 'eval_accuracy': '0.8424', 'eval_runtime': '8.277', 'eval_samples_per_second': '200.1', 'eval_steps_per_second': '12.56', 'epoch': '4'}
-Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.33s/it]
-{'loss': '0.03972', 'grad_norm': '41.42', 'learning_rate': '3.335e-06', 'epoch': '5'}
-{'eval_loss': '1.022', 'eval_accuracy': '0.8545', 'eval_runtime': '8.317', 'eval_samples_per_second': '199.1', 'eval_steps_per_second': '12.51', 'epoch': '5'}
-Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.41s/it]
-{'loss': '0.0181', 'grad_norm': '0.1026', 'learning_rate': '1.647e-09', 'epoch': '6'}
-{'eval_loss': '1.057', 'eval_accuracy': '0.8665', 'eval_runtime': '8.955', 'eval_samples_per_second': '184.9', 'eval_steps_per_second': '11.61', 'epoch': '6'}
+{'loss': '0.7142', 'grad_norm': '9.85', 'learning_rate': '1.667e-05', 'epoch': '1'}
+{'eval_loss': '0.8072', 'eval_accuracy': '0.6926', 'eval_runtime': '8.97', 'eval_samples_per_second': '184.6', 'eval_steps_per_second': '11.59', 'epoch': '1'}
+Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.23s/it]
+{'loss': '0.2758', 'grad_norm': '19.79', 'learning_rate': '1.333e-05', 'epoch': '2'}
+{'eval_loss': '0.6853', 'eval_accuracy': '0.7838', 'eval_runtime': '9.212', 'eval_samples_per_second': '179.8', 'eval_steps_per_second': '11.29', 'epoch': '2'}
+Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.27s/it]
+{'loss': '0.1464', 'grad_norm': '11.45', 'learning_rate': '1e-05', 'epoch': '3'}
+{'eval_loss': '0.806', 'eval_accuracy': '0.8255', 'eval_runtime': '9.047', 'eval_samples_per_second': '183', 'eval_steps_per_second': '11.5', 'epoch': '3'}
+Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.30s/it]
+{'loss': '0.07788', 'grad_norm': '0.0215', 'learning_rate': '6.668e-06', 'epoch': '4'}
+{'eval_loss': '0.8992', 'eval_accuracy': '0.8442', 'eval_runtime': '9.504', 'eval_samples_per_second': '174.2', 'eval_steps_per_second': '10.94', 'epoch': '4'}
+Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.38s/it]
+{'loss': '0.03974', 'grad_norm': '47.48', 'learning_rate': '3.335e-06', 'epoch': '5'}
+{'eval_loss': '0.9609', 'eval_accuracy': '0.8635', 'eval_runtime': '10.46', 'eval_samples_per_second': '158.3', 'eval_steps_per_second': '9.939', 'epoch': '5'}
+Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.36s/it]
+{'loss': '0.01955', 'grad_norm': '0.03513', 'learning_rate': '1.647e-09', 'epoch': '6'}
+{'eval_loss': '1.003', 'eval_accuracy': '0.8684', 'eval_runtime': '9.5', 'eval_samples_per_second': '174.3', 'eval_steps_per_second': '10.95', 'epoch': '6'}
 Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.29s/it]
 There were missing keys in the checkpoint model loaded: ['distilbert.embeddings.LayerNorm.weight', 'distilbert.embeddings.LayerNorm.bias'].
 There were unexpected keys in the checkpoint model loaded: ['distilbert.embeddings.LayerNorm.beta', 'distilbert.embeddings.LayerNorm.gamma'].
-{'train_runtime': '3210', 'train_samples_per_second': '60.53', 'train_steps_per_second': '3.783', 'train_loss': '0.2125', 'epoch': '6'}
-100%|█████████████████████████████████████████████████████████████████████████████| 12144/12144 [53:29<00:00,  3.78it/s]
+{'train_runtime': '3571', 'train_samples_per_second': '54.4', 'train_steps_per_second': '3.4', 'train_loss': '0.2123', 'epoch': '6'}
+100%|█████████████████████████████████████████████████████████████████████████████| 12144/12144 [59:31<00:00,  3.40it/s]
 
   > Evaluating on Test Set...
-100%|███████████████████████████████████████████████████████████████████████████████████| 32/32 [00:02<00:00, 12.04it/s]
+100%|███████████████████████████████████████████████████████████████████████████████████| 32/32 [00:02<00:00, 11.45it/s]
 
 --------------------------------------------------
 > Classification Report: Oversampled
 --------------------------------------------------
                       precision    recall  f1-score   support
 
-Billing and Payments     0.8941    0.9157    0.9048        83
-    Customer Service     0.7402    0.7520    0.7460       125
-     General Inquiry     0.8889    0.7273    0.8000        11
- Sales and Pre-Sales     0.8800    0.7097    0.7857        31
-   Technical Support     0.8622    0.8760    0.8690       250
+Billing and Payments     0.8837    0.9157    0.8994        83
+    Customer Service     0.7385    0.7680    0.7529       125
+     General Inquiry     0.8182    0.8182    0.8182        11
+ Sales and Pre-Sales     0.9130    0.6774    0.7778        31
+   Technical Support     0.8720    0.8720    0.8720       250
 
-            accuracy                         0.8380       500
-           macro avg     0.8531    0.7961    0.8211       500
-        weighted avg     0.8387    0.8380    0.8375       500
+            accuracy                         0.8400       500
+           macro avg     0.8451    0.8103    0.8241       500
+        weighted avg     0.8419    0.8400    0.8398       500
 
-> Overall Accuracy for Oversampled: 0.8380
+> Metrics for Oversampled:
+Accuracy: 0.8400 | F1: 0.8398 | Recall: 0.8400 | Precision: 0.8419
+    [Resource Usage] Evaluation time: 3.09 seconds
+    [Resource Usage] Memory used: 1.09 MB (delta), 1346.23 MB (final)
 
 ==================================================
 > Starting Experiment: Undersampled
 ==================================================
   > Tokenizing datasets...
-Map: 100%|█████████████████████████████████████████████████████████████████| 1700/1700 [00:00<00:00, 7821.17 examples/s]
-Loading weights: 100%|█| 100/100 [00:00<00:00, 2877.25it/s, Materializing param=distilbert.transformer.layer.5.sa_layer_
+Loading weights: 100%|█| 100/100 [00:00<00:00, 2601.78it/s, Materializing param=distilbert.transformer.layer.5.sa_layer_
 DistilBertForSequenceClassification LOAD REPORT from: distilbert-base-uncased
 Key                     | Status     |
 ------------------------+------------+-
-vocab_projector.bias    | UNEXPECTED |
-vocab_transform.bias    | UNEXPECTED |
-vocab_layer_norm.bias   | UNEXPECTED |
 vocab_transform.weight  | UNEXPECTED |
+vocab_layer_norm.bias   | UNEXPECTED |
+vocab_projector.bias    | UNEXPECTED |
 vocab_layer_norm.weight | UNEXPECTED |
-pre_classifier.weight   | MISSING    |
-classifier.bias         | MISSING    |
+vocab_transform.bias    | UNEXPECTED |
 classifier.weight       | MISSING    |
+classifier.bias         | MISSING    |
 pre_classifier.bias     | MISSING    |
+pre_classifier.weight   | MISSING    |
 
 Notes:
 - UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
@@ -170,30 +172,30 @@ Notes:
 
   > Training...
 {'loss': '1.472', 'grad_norm': '6.621', 'learning_rate': '1.67e-05', 'epoch': '1'}
-{'eval_loss': '1.238', 'eval_accuracy': '0.5169', 'eval_runtime': '9.076', 'eval_samples_per_second': '182.5', 'eval_steps_per_second': '11.46', 'epoch': '1'}
-Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.28s/it]
+{'eval_loss': '1.238', 'eval_accuracy': '0.5169', 'eval_runtime': '9.668', 'eval_samples_per_second': '171.3', 'eval_steps_per_second': '10.76', 'epoch': '1'}
+Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.26s/it]
 {'loss': '1.23', 'grad_norm': '9.753', 'learning_rate': '1.336e-05', 'epoch': '2'}
-{'eval_loss': '1.159', 'eval_accuracy': '0.5592', 'eval_runtime': '9.008', 'eval_samples_per_second': '183.8', 'eval_steps_per_second': '11.54', 'epoch': '2'}
-Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.32s/it]
+{'eval_loss': '1.159', 'eval_accuracy': '0.5592', 'eval_runtime': '9.542', 'eval_samples_per_second': '173.5', 'eval_steps_per_second': '10.9', 'epoch': '2'}
+Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.35s/it]
 {'loss': '1.102', 'grad_norm': '9.99', 'learning_rate': '1.003e-05', 'epoch': '3'}
-{'eval_loss': '1.23', 'eval_accuracy': '0.5157', 'eval_runtime': '9.03', 'eval_samples_per_second': '183.4', 'eval_steps_per_second': '11.52', 'epoch': '3'}
-Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.25s/it]
-{'loss': '0.9619', 'grad_norm': '10.65', 'learning_rate': '6.698e-06', 'epoch': '4'}
-{'eval_loss': '1.233', 'eval_accuracy': '0.5181', 'eval_runtime': '9.01', 'eval_samples_per_second': '183.8', 'eval_steps_per_second': '11.54', 'epoch': '4'}
-Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.41s/it]
-{'loss': '0.8404', 'grad_norm': '5.112', 'learning_rate': '3.364e-06', 'epoch': '5'}
-{'eval_loss': '1.117', 'eval_accuracy': '0.5682', 'eval_runtime': '8.981', 'eval_samples_per_second': '184.4', 'eval_steps_per_second': '11.58', 'epoch': '5'}
-Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.30s/it]
-{'loss': '0.7692', 'grad_norm': '11.42', 'learning_rate': '3.115e-08', 'epoch': '6'}
-{'eval_loss': '1.197', 'eval_accuracy': '0.5344', 'eval_runtime': '8.942', 'eval_samples_per_second': '185.2', 'eval_steps_per_second': '11.63', 'epoch': '6'}
+{'eval_loss': '1.23', 'eval_accuracy': '0.5157', 'eval_runtime': '9.175', 'eval_samples_per_second': '180.5', 'eval_steps_per_second': '11.34', 'epoch': '3'}
+Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.35s/it]
+ 55%|███████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████▍                                                                                                        55%|████████████████████████████████████████████▎                                    | 351/642 [02:43<01:21,  3.56it/s]                                                                                                                        {'loss': '0.9619', 'grad_norm': '10.65', 'learning_rate': '6.698e-06', 'epoch': '4'}
+{'eval_loss': '1.233', 'eval_accuracy': '0.5181', 'eval_runtime': '9.04', 'eval_samples_per_second': '183.2', 'eval_steps_per_second': '11.5', 'epoch': '4'}
 Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.23s/it]
+{'loss': '0.8404', 'grad_norm': '5.112', 'learning_rate': '3.364e-06', 'epoch': '5'}
+{'eval_loss': '1.117', 'eval_accuracy': '0.5682', 'eval_runtime': '8.983', 'eval_samples_per_second': '184.3', 'eval_steps_per_second': '11.58', 'epoch': '5'}
+Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.26s/it]
+{'loss': '0.7692', 'grad_norm': '11.42', 'learning_rate': '3.115e-08', 'epoch': '6'}
+{'eval_loss': '1.197', 'eval_accuracy': '0.5344', 'eval_runtime': '9.076', 'eval_samples_per_second': '182.5', 'eval_steps_per_second': '11.46', 'epoch': '6'}
+Writing model shards: 100%|███████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.26s/it]
 There were missing keys in the checkpoint model loaded: ['distilbert.embeddings.LayerNorm.weight', 'distilbert.embeddings.LayerNorm.bias'].
 There were unexpected keys in the checkpoint model loaded: ['distilbert.embeddings.LayerNorm.beta', 'distilbert.embeddings.LayerNorm.gamma'].
-{'train_runtime': '253.3', 'train_samples_per_second': '40.27', 'train_steps_per_second': '2.535', 'train_loss': '1.063', 'epoch': '6'}
-100%|█████████████████████████████████████████████████████████████████████████████████| 642/642 [04:13<00:00,  2.53it/s]
+{'train_runtime': '282.3', 'train_samples_per_second': '36.13', 'train_steps_per_second': '2.274', 'train_loss': '1.063', 'epoch': '6'}
+100%|█████████████████████████████████████████████████████████████████████████████████| 642/642 [04:42<00:00,  2.27it/s]
 
   > Evaluating on Test Set...
-100%|███████████████████████████████████████████████████████████████████████████████████| 32/32 [00:02<00:00, 12.31it/s]
+100%|███████████████████████████████████████████████████████████████████████████████████| 32/32 [00:02<00:00, 12.21it/s]
 
 --------------------------------------------------
 > Classification Report: Undersampled
@@ -210,6 +212,9 @@ Billing and Payments     0.6915    0.7831    0.7345        83
            macro avg     0.4425    0.5465    0.4566       500
         weighted avg     0.6043    0.5640    0.5702       500
 
-> Overall Accuracy for Undersampled: 0.5640
+> Metrics for Undersampled:
+Accuracy: 0.5640 | F1: 0.5702 | Recall: 0.5640 | Precision: 0.6043
+    [Resource Usage] Evaluation time: 2.96 seconds
+    [Resource Usage] Memory used: 1.09 MB (delta), 1268.94 MB (final)
 
 > Visualization saved as 'distilbert_metrics_visualization.png'
