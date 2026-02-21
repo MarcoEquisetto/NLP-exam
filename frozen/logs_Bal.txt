@@ -1,0 +1,49 @@
+Upload data
+> Upload dataset
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+> 3000 entry per label
+Final Dataset: Total=15000 | Test Set=1657
+
+> Pre-extracting examples for One-Shot and Few-Shot
+> Extraction complete!
+
+Loading weights: 100%|████████████████████████████████████████████████████████████████████████████████████████████| 148/148 [00:00<00:00, 1038.95it/s, Materializing param=transformer.wte.weight]
+GPT2LMHeadModel LOAD REPORT from: gpt2
+Key                  | Status     |  | 
+---------------------+------------+--+-
+h.{0...11}.attn.bias | UNEXPECTED |  |
+
+Notes:
+- UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+> GPT-2 ZERO-SHOT
+Evaluating zero-shot: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 1657/1657 [14:55<00:00,  1.85it/s] 
+
+> GPT-2 ONE-SHOT
+
+> GPT-2 ZERO-SHOT
+Evaluating zero-shot: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 1657/1657 [14:55<00:00,  1.85it/s] 
+
+> GPT-2 ONE-SHOT
+> GPT-2 ZERO-SHOT
+Evaluating zero-shot: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 1657/1657 [14:55<00:00,  1.85it/s] 
+
+> GPT-2 ONE-SHOT
+Evaluating zero-shot: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 1657/1657 [14:55<00:00,  1.85it/s] 
+
+> GPT-2 ONE-SHOT
+
+> GPT-2 ONE-SHOT
+> GPT-2 ONE-SHOT
+Evaluating one-shot: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 1657/1657 [17:02<00:00,  1.62it/s] 
+
+> GPT-2 FEW-SHOT
+Evaluating few-shot: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 1657/1657 [23:37<00:00,  1.17it/s]
+ FINAL RESULTS (GPT-2 Frozen)
+
+============================================================
+Mode       | Accuracy   | Time (s)   | Memory (MB)
+============================================================
+zero       | 0.1412     | 895.99     | 812.41
+one        | 0.1750     | 1022.14    | 680.95
+few        | 0.1853     | 1417.95    | 684.56

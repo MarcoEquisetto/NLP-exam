@@ -1,0 +1,38 @@
+Upload data
+'[Errno 11001] getaddrinfo failed' thrown while requesting HEAD https://huggingface.co/datasets/Tobi-Bueck/customer-support-tickets/resolve/9469f9edfb311e578514c31cf58b9b42939029c5/customer-support-tickets.py
+Retrying in 1s [Retry 1/5].
+Using the latest cached version of the dataset since Tobi-Bueck/customer-support-tickets couldn't be found on the Hugging Face Hub
+Found the latest cached dataset configuration 'default' at C:\Users\romin\.cache\huggingface\datasets\Tobi-Bueck___customer-support-tickets\default\0.0.0\9469f9edfb311e578514c31cf58b9b42939029c5 (last modified on Thu Feb 19 22:46:33 2026).
+Filter: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████| 61765/61765 [00:01<00:00, 56384.02 examples/s]
+Filter: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████| 28261/28261 [00:01<00:00, 23009.40 examples/s] 
+Label distribution (train):
+Counter({'Technical Support': 6476, 'Customer Service': 3471, 'Billing and Payments': 2307, 'Sales and Pre-Sales': 655, 'General Inquiry': 340})
+
+> Pre-extracting examples for One-Shot and Few-Shot
+> Extraction complete!
+
+Loading weights: 100%|████████████████████████████████████████████████████████████████████| 148/148 [00:00<00:00, 2133.32it/s, Materializing param=transformer.wte.weight]
+GPT2LMHeadModel LOAD REPORT from: gpt2
+Key                  | Status     |  |
+---------------------+------------+--+-
+h.{0...11}.attn.bias | UNEXPECTED |  |
+
+Notes:
+- UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+> GPT-2 ZERO-SHOT
+Evaluating zero-shot: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████████████| 1657/1657 [13:31<00:00,  2.04it/s] 
+
+> GPT-2 ONE-SHOT
+Evaluating one-shot: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████| 1657/1657 [15:46<00:00,  1.75it/s]
+
+> GPT-2 FEW-SHOT
+Evaluating few-shot: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████| 1657/1657 [22:47<00:00,  1.21it/s] 
+ FINAL RESULTS (GPT-2 Frozen)
+
+============================================================
+Mode       | Accuracy   | Time (s)   | Memory (MB)
+============================================================
+zero       | 0.1442     | 811.56     | 537.69
+one        | 0.1678     | 946.09     | 571.30
+few        | 0.4581     | 1367.80    | 577.57

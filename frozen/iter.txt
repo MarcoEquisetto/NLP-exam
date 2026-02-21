@@ -27,3 +27,10 @@ accuracy con dataset bilanciato: 10%
 
 
 prompt con department al posto di category: accuracy più bassa
+quando nel prompt metto Technical Support prima di General Inquiry: accuracy più però predice più volte T.S. e meno altre, quindi i risultati sono più sbilanciati
+
+
+Ho rimodificato il codice, sono andata a creare un dataset bilanciato in cui si ha sia oversampling che undersampling. poi ho modificato il codice per avere sia 
+il caso di zero, one e few shot. Ho aggiunto tokenizer.truncation_side= 'left' e riaggiustato il modo in cui il modello prende le risposte[da argomentare nel report]. 
+Aggiustato anche la sintassi dei promt, con eventuali spazi ecc... [da argomentare poi nella relazione le varie scelte implementative]
+
