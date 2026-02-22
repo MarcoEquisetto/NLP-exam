@@ -18,6 +18,7 @@ else:
 sys.path.append(os.path.abspath(os.path.join(base_path, '..')))
 from lib.datapreparation import load_and_prepare_data
 from lib.balancing import oversample_dataset, undersample_dataset
+from lib.visualization import plot_finetuned_distilgpt_metrics
 
 MAX_LENGTH = 512
 BATCH_SIZE = 4
@@ -244,52 +245,7 @@ def run_experiment(experiment_name, train_ds, val_ds, test_ds, tokenizer):
         "val_loss": val_losses
     }
 
-def plot_results(results):
-    # Colors to match Bert's plot
-    colors = ['#2ecc71', '#e74c3c', '#3498db']
-    labels = list(results.keys())
-    epochs = range(1, len(next(iter(results.values()))['train_loss']) + 1)
-
-    fig = plt.figure(figsize=(16, 10))
-
-    # Validation Loss Comparison
-    ax1 = fig.add_subplot(221)
-    markers = ['o', 's', '^']
-    for idx, name in enumerate(labels):
-        ax1.plot(epochs, results[name]['val_loss'], label=name, marker=markers[idx],
-                 linewidth=2, markersize=8, color=colors[idx])
-    ax1.set_title('Validation Loss Comparison', fontsize=14, fontweight='bold')
-    ax1.set_xlabel('Epoch', fontsize=12)
-    ax1.set_ylabel('Validation Loss', fontsize=12)
-    ax1.grid(True, alpha=0.3)
-    ax1.legend()
-
-    # Training Loss Comparison
-    ax2 = fig.add_subplot(222)
-    for idx, name in enumerate(labels):
-        ax2.plot(epochs, results[name]['train_loss'], label=name, marker=markers[idx],
-                 linewidth=2, color=colors[idx])
-    ax2.set_title('Training Loss Comparison', fontsize=14, fontweight='bold')
-    ax2.set_xlabel('Epoch', fontsize=12)
-    ax2.set_ylabel('Training Loss', fontsize=12)
-    ax2.grid(True, alpha=0.3)
-    ax2.legend()
-
-    # Final Model Accuracy
-    ax3 = fig.add_subplot(212)
-    accuracies = [results[name]['accuracy'] * 100 for name in labels]
-    bars = ax3.bar(labels, accuracies, color=colors, edgecolor='black', linewidth=1.5)
-    ax3.set_title('Final Model Accuracy (%)', fontsize=14, fontweight='bold')
-    ax3.set_ylim(0, 100)
-    ax3.grid(True, axis='y', alpha=0.3)
-    for bar in bars:
-        height = bar.get_height()
-        ax3.text(bar.get_x() + bar.get_width()/2., height + 1,
-                f'{height:.2f}%', ha='center', va='bottom', fontweight='bold', fontsize=12)
-
-    plt.tight_layout()
-    plt.savefig('distilgpt2_metrics_visualization.png', dpi=300)
-    print("\n> Visualization saved as 'distilgpt2_metrics_visualization.png'")
+# Visualization is in lib.visualization
 
 # Main 
 if __name__ == "__main__":
@@ -315,4 +271,4 @@ if __name__ == "__main__":
     for name, train_data in experiments.items():
         results[name] = run_experiment(name, train_data, val_ds, test_ds, tokenizer)
         
-    plot_results(results)
+    plot_finetuned_distilgpt_metrics(results, EPOCHS)
