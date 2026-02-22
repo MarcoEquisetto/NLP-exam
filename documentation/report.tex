@@ -39,9 +39,9 @@
 
 \title{\textbf{Implementation of Three LLM Agents Capable of Routing Emails to Appropriate Departments} \\
        \large 
-       Academic Year 2025/26 \\
-       \textbf{Natural Language Processing}}
-\author{Marco Equisetto (VR535007), Romina Gryka (VR543390)}
+       \textbf{Natural Language Processing}\\
+       Academic Year 2025/26}
+\author{Marco Equisetto (VR535007)}
 
 \date{\today}
 
@@ -64,37 +64,93 @@ This report details design choices, implementation strategies, and evaluation re
 
 \section{Design and Implementation}
 \subsection{Overall Architecture}
-\subsubsection{Commonly Shared Elements}
-All three approaches to the solution of the task share one common \textbf{data loading} library (provided by the instructor and left untouched), which is tasked with:
+All three approaches to the solution of the task share common libraries, namely \textit{datapreparation.py} (provided by the instructor and left untouched), which is tasked with:
 \begin{itemize}
     \item \textbf{Fetching Dataset:} The dataset is loaded from the source dynamically and saved
     \item \textbf{Filtering:} From the original entries, only the english (en) tickets are kept
     \item \textbf{Shuffle:} This operation ensures data is mixed inside classes and in the table, to avoid introducing biases when, eventually, the data will be split
     \item \textbf{Split:} Data is split into \textit{train}, \textit{test} and \textit{validation} sets, and labels are mapped for discriminative methods to come.    
 \end{itemize}
-And one \textbf{data preprocessing and balancing}, custom made library, which generates the following results:
+One \textbf{balancing.py}, custom made library, which generates the following results:
 \begin{itemize}
     \item \textbf{Oversampled Dataset:} One dataset instance where \textbf{oversampling} produced a rough total of $30.000$ entries, evenly distributed in all $5$ classes.
-    \item \textbf{Undersampled Dataset:} One dataset instance where \textbf{undersampling} produced a rough total of $1.700$ entries, evenly distributed in all $5$ classes.    
+    \item \textbf{Undersampled Dataset:} One dataset instance where \textbf{undersampling} produced a rough total of $1.700$ entries, evenly distributed in all $5$ classes.
+    \item \textbf{Hybrid Dataset:} One dataset instance where both techniques were combined to achieve a middle-ground solution, roundabout $15.000$ total entries. 
 \end{itemize}
-This approach proved interesting when analyzing the \textbf{FineTuned} and \textbf{BERT} approaches and will be motivated later on.
+And one \textit{visualization.py} library which just contains all the functions to create and print the various evaluation graphs.
 
-\subsubsection{Frozen Model}
+\section{Frozen Model}
+LOREM IPSUM
 
-\paragraph{Approach}
+\subsection{Approach}
+In this initial approach, the generative models were evaluated without any parameter updates, entirely relying on prompt engineering to guide the classification process. Two models were evaluated, \textbf{GPT-2} and \textbf{DistilGPT-2}, across three distinct configurations:
+\begin{itemize}
+    \item \textbf{Zero-Shot}: The model was provided only with the base classification instruction and the target email body.
+    \item \textbf{One-Shot}: A single random example from the training set was prepended to the prompt to provide context.
+    \item \textbf{Few-Shot}: Five examples, one for each of the target categories, were prepended to the prompt to help the model differentiate between the classes.
+\end{itemize}
+During generation, the models were restricted to a maximum of 10 new tokens, and sampling was disabled (temperature = 1.0) to ensure deterministic outputs. The final predicted label was extracted by checking which of the predefined categories appeared in the model's generated answer.
 
-\paragraph{Results}
+\subsection{Results}
+The evaluation metrics demonstrate that the standard GPT-2 model significantly outperformed DistilGPT-2 in a zero-parameter-update setting. As detailed in Table [\ref{tab:frozen_metrics}], GPT-2 achieved its best performance in the few-shot configuration, reaching an accuracy of 45.81\% and a weighted F1 score of 38.71\%. The inclusion of five distinct examples clearly helped the larger model map the context to the correct labels.
+Conversely, DistilGPT-2 struggled to leverage the few-shot context effectively. Its performance peaked in the one-shot setting with a 23.90\% accuracy, but degraded slightly to 22.93\% when given few-shot examples. However, DistilGPT-2 maintained a distinct advantage in computational efficiency, consistently completing the evaluations quicker, compared to GPT-2's times. Visual comparisons of these trends across shot types and models are provided in Figure [\ref{fig:frozen_comparison}].
+
+\subsection{Conclusions}
+Although it was expected that GPT-2 would perform better than its Distil counterpart, the key difference lies in the approach change: it is apparent that a simpler model's heavy lifting is done by creating a richer prompt by providing multiple, complete examples. 
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/frozen/frozen_gpt2_shots_comparison.jpg}
+        \caption{GPT-2 Evaluation}
+        \label{fig:frozen_gpt2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/frozen/frozen_distilgpt2_shots_comparison.jpg}
+        \caption{DistilGPT-2 Evaluation}
+        \label{fig:frozen_distil}
+    \end{subfigure}
+    \caption{\textbf{Frozen Model Approach:} A side-by-side comparison of Zero-Shot, One-Shot, and Few-Shot evaluation metrics for the frozen GPT-2 and DistilGPT-2 agents.}
+    \label{fig:frozen_comparison}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comparison of Classification and Resource Metrics for Frozen GPT-2 and DistilGPT-2}
+    \label{tab:frozen_metrics}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lcccccc}
+    \toprule
+    \textbf{Mode} & \textbf{Accuracy} & \textbf{F1 Score} & \textbf{Precision} & \textbf{Recall} & \textbf{Mem (MB)} & \textbf{Time (s)} \\
+    \midrule
+    \multicolumn{7}{c}{\textbf{GPT-2}} \\
+    \midrule
+    Zero-Shot & 0.1442 & 0.1838 & 0.2950 & 0.1442 & 522.91 & 115.88 \\
+    One-Shot  & 0.1792 & 0.1558 & 0.6017 & 0.1792 & 528.57 & 118.44 \\
+    Few-Shot  & 0.4581 & 0.3871 & 0.3424 & 0.4581 & 565.67 & 122.30 \\
+    \midrule
+    \multicolumn{7}{c}{\textbf{DistilGPT-2}} \\
+    \midrule
+    Zero-Shot & 0.0875 & 0.1304 & 0.3600 & 0.0875 & 496.22 & 69.52 \\
+    One-Shot  & 0.2390 & 0.0962 & 0.5690 & 0.2390 & 352.22 & 69.81 \\
+    Few-Shot  & 0.2293 & 0.0937 & 0.3169 & 0.2293 & 376.67 & 74.32 \\
+    \bottomrule
+    \end{tabular}
+\end{table}
 
 
 
-\subsubsection{Fine-Tuning Model}
+\section{Fine-Tuning Model}
 For the fine-tuning implementation, the \textbf{GPT-2 Small} model was selected and utilized Low-Rank Adaptation (LoRA), a Parameter-Efficient Fine-Tuning method, to adapt the model to the classification task while keeping computational requirements manageable.
 
-\paragraph{Approach}
+\subsection{Approach}
 To evaluate the capabilities of this solution, three different versions of the initial dataset were created, one was kept as it was, unbalanced, and the other two are the aforementioned \textit{oversampled} and \textit{undersampled} ones. 
 Two different versions of the GPT-2 models were applied on these versions: \textbf{GPT-2} and \textbf{DistilGPT-2}.
 
-\subsubsection{Results}
+\subsection{Results}
 The graph in Figure [\ref{fig:finetuned_comparison}] shows the comparison between the two models, side by side. It is apparent that the best performing version of this LoRa approach was the standard \textbf{GPT-2} approach, which saw the highest performance in the raw, unbalanced dataset.
 Table [\ref{tab:model_metrics}] shows performance in terms of memory use, time needed and actual quality metrics.
 
@@ -146,13 +202,13 @@ The fact that GPT-2 (Figure [\ref{fig:finetuned_gpt}]) would perform better than
 Retraining a large model like GPT, even in one of its smallest forms, from scratch would be a task of monumental requirements, both in terms of time and resources, so the Low Rank Adaptation approach proved to be a good way to balance retraining parameters to tune the behavior of the LLM while still remaining in a degree of computational complexity that allows a fairly forgiving train cycle.
 
 
-\subsubsection{BERT-like Model}
+\section{BERT-like Model}
 For the discriminative classifier implementation, the \textbf{distilbert-base-uncased} model was selected. Unlike the Generative Pre-trained Transformer (GPT) models which are decoder-only, DistilBERT is an encoder-only architecture, well suited for sequence classification tasks. We utilized the HuggingFace Trainer API to fully fine-tune the model for our specific domain classification task involving five distinct target labels.
 
-\paragraph{Approach}
+\subsection{Approach}
 To evaluate the capabilities of this solution and properly address class imbalance, all three different versions of the initial dataset were utilized in training, and the model was trained for 6 epochs across all three experiments with a batch size of 16 and a learning rate of 2e-5. Sequences were padded and truncated to a maximum length of 512 tokens.
 
-\subsubsection{Results}
+\subsection{Results}
 The experiments demonstrate a significant variance in performance based on the data balancing strategy. The overall accuracy and macro-averaged metrics (Precision, Recall, F1-Score) were extracted from the classification reports generated on the 500-sample test set. 
 
 Table [\ref{tab:bert_metrics}] showcases the performance differences and training times for the \textbf{distilbert-base-uncased} model under each condition.
@@ -187,6 +243,7 @@ On the other hand, the \textbf{Undersampled} dataset yielded the poorest results
 
 
 \section{Final Conclusions}
+LOREM IPSUM
 
 \begin{thebibliography}{9}
 \bibitem{radford2019language}
