@@ -1,0 +1,170 @@
+Upload data
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Label distribution (train):
+Counter({'Technical Support': 6476, 'Customer Service': 3471, 'Billing and Payments': 2307, 'Sales and Pre-Sales': 655, 'General Inquiry': 340})
+
+> Pre-extracting examples for One-Shot and Few-Shot
+> Extraction complete!
+
+
+================================================================================
+EVALUATING GPT-2 FROZEN MODEL
+================================================================================
+Loading weights: 100%|██████████████████| 148/148 [00:00<00:00, 2839.69it/s, Materializing param=transformer.wte.weight]
+GPT2LMHeadModel LOAD REPORT from: gpt2
+Key                  | Status     |  |
+---------------------+------------+--+-
+h.{0...11}.attn.bias | UNEXPECTED |  |
+
+Notes:
+- UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+> GPT2 ZERO-SHOT
+Evaluating zero-shot: 100%|█████████████████████████████████████████████████████████| 1657/1657 [01:55<00:00, 14.30it/s]
+
+ZERO-SHOT Classification Report:
+                      precision    recall  f1-score   support
+
+Billing and Payments       0.11      0.15      0.13       291
+    Customer Service       0.12      0.01      0.01       395
+     General Inquiry       0.00      0.00      0.00        29
+ Sales and Pre-Sales       0.00      0.00      0.00        93
+   Technical Support       0.48      0.23      0.31       849
+             Unknown       0.00      0.00      0.00         0
+
+            accuracy                           0.14      1657
+           macro avg       0.12      0.06      0.08      1657
+        weighted avg       0.29      0.14      0.18      1657
+
+
+> GPT2 ONE-SHOT
+Evaluating one-shot: 100%|██████████████████████████████████████████████████████████| 1657/1657 [01:58<00:00, 13.99it/s]
+
+ONE-SHOT Classification Report:
+                      precision    recall  f1-score   support
+
+Billing and Payments       1.00      0.14      0.25       291
+    Customer Service       0.23      0.57      0.33       395
+     General Inquiry       0.00      0.00      0.00        29
+ Sales and Pre-Sales       0.00      0.00      0.00        93
+   Technical Support       0.72      0.03      0.07       849
+             Unknown       0.00      0.00      0.00         0
+
+            accuracy                           0.18      1657
+           macro avg       0.33      0.13      0.11      1657
+        weighted avg       0.60      0.18      0.16      1657
+
+
+> GPT2 FEW-SHOT
+Evaluating few-shot: 100%|██████████████████████████████████████████████████████████| 1657/1657 [02:02<00:00, 13.55it/s]
+
+FEW-SHOT Classification Report:
+                      precision    recall  f1-score   support
+
+Billing and Payments       0.28      0.61      0.39       291
+    Customer Service       0.00      0.00      0.00       395
+     General Inquiry       0.00      0.00      0.00        29
+ Sales and Pre-Sales       0.00      0.00      0.00        93
+   Technical Support       0.57      0.68      0.62       849
+             Unknown       0.00      0.00      0.00         0
+
+            accuracy                           0.46      1657
+           macro avg       0.14      0.22      0.17      1657
+        weighted avg       0.34      0.46      0.39      1657
+
+
+================================================================================
+EVALUATING DISTILGPT-2 FROZEN MODEL
+================================================================================
+Loading weights: 100%|████████████████████| 76/76 [00:00<00:00, 1511.87it/s, Materializing param=transformer.wte.weight]
+GPT2LMHeadModel LOAD REPORT from: distilgpt2
+Key                                        | Status     |  |
+-------------------------------------------+------------+--+-
+transformer.h.{0, 1, 2, 3, 4, 5}.attn.bias | UNEXPECTED |  |
+
+Notes:
+- UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+> DISTILGPT2 ZERO-SHOT
+Evaluating zero-shot: 100%|█████████████████████████████████████████████████████████| 1657/1657 [01:09<00:00, 23.84it/s]
+
+ZERO-SHOT Classification Report:
+                      precision    recall  f1-score   support
+
+Billing and Payments       0.21      0.17      0.19       291
+    Customer Service       0.17      0.03      0.05       395
+     General Inquiry       0.00      0.00      0.00        29
+ Sales and Pre-Sales       0.00      0.00      0.00        93
+   Technical Support       0.55      0.10      0.16       849
+             Unknown       0.00      0.00      0.00         0
+
+            accuracy                           0.09      1657
+           macro avg       0.15      0.05      0.07      1657
+        weighted avg       0.36      0.09      0.13      1657
+
+
+> DISTILGPT2 ONE-SHOT
+Evaluating one-shot: 100%|██████████████████████████████████████████████████████████| 1657/1657 [01:09<00:00, 23.74it/s]
+
+ONE-SHOT Classification Report:
+                      precision    recall  f1-score   support
+
+Billing and Payments       0.00      0.00      0.00       291
+    Customer Service       0.24      0.99      0.38       395
+     General Inquiry       0.00      0.00      0.00        29
+ Sales and Pre-Sales       0.00      0.00      0.00        93
+   Technical Support       1.00      0.00      0.01       849
+             Unknown       0.00      0.00      0.00         0
+
+            accuracy                           0.24      1657
+           macro avg       0.21      0.17      0.07      1657
+        weighted avg       0.57      0.24      0.10      1657
+
+
+> DISTILGPT2 FEW-SHOT
+Evaluating few-shot: 100%|██████████████████████████████████████████████████████████| 1657/1657 [01:14<00:00, 22.30it/s]
+
+FEW-SHOT Classification Report:
+                      precision    recall  f1-score   support
+
+Billing and Payments       0.00      0.00      0.00       291
+    Customer Service       0.24      0.95      0.38       395
+     General Inquiry       0.00      0.00      0.00        29
+ Sales and Pre-Sales       0.07      0.02      0.03        93
+   Technical Support       0.50      0.00      0.00       849
+             Unknown       0.00      0.00      0.00         0
+
+            accuracy                           0.23      1657
+           macro avg       0.14      0.16      0.07      1657
+        weighted avg       0.32      0.23      0.09      1657
+
+
+
+ FINAL RESULTS (GPT-2 Frozen)
+
+====================================================================================================
+Mode       | Accuracy     | F1 Score     | Precision    | Recall       | Time (s)   | Memory (MB)
+====================================================================================================
+zero       | 0.1442       | 0.1838       | 0.2950       | 0.1442       | 115.88     | 522.91
+one        | 0.1792       | 0.1558       | 0.6017       | 0.1792       | 118.44     | 528.57
+few        | 0.4581       | 0.3871       | 0.3424       | 0.4581       | 122.30     | 565.67
+====================================================================================================
+
+
+ FINAL RESULTS (DistilGPT-2 Frozen)
+
+====================================================================================================
+Mode       | Accuracy     | F1 Score     | Precision    | Recall       | Time (s)   | Memory (MB)
+====================================================================================================
+zero       | 0.0875       | 0.1304       | 0.3600       | 0.0875       | 69.52      | 496.22
+one        | 0.2390       | 0.0962       | 0.5690       | 0.2390       | 69.81      | 352.22
+few        | 0.2293       | 0.0937       | 0.3169       | 0.2293       | 74.32      | 376.67
+====================================================================================================
+
+> Generating visualizations...
+
+> Visualization saved as 'frozen_gpt2_shots_comparison.png'
+
+> Visualization saved as 'frozen_distilgpt2_shots_comparison.png'
+
+> Visualization saved as 'frozen_models_comparison.png'

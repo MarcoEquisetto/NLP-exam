@@ -289,3 +289,202 @@ def plot_frozen_comparison(gpt_results, distil_results, dataset_name, epochs):
     plt.savefig(f'frozen_comparison_{dataset_name.replace(" ", "_").lower()}.png', dpi=300)
     print(f"\n> Saved: frozen_comparison_{dataset_name.replace(' ', '_').lower()}.png")
     plt.close()
+
+# ============================================================================
+# FROZEN MODEL ZERO/ONE/FEW-SHOT EVALUATION VISUALIZATION
+# ============================================================================
+
+def plot_frozen_gpt_shots(results, model_name="GPT-2"):
+    """
+    Visualization for frozen model zero-shot, one-shot, and few-shot evaluation metrics.
+    
+    Args:
+        results: dict with shot modes ('zero', 'one', 'few') as keys and metrics dict as values
+                 Each metric dict contains: 'accuracy', 'f1', 'precision', 'recall', 'time', 'memory'
+        model_name: Name of the model for the title (e.g., "GPT-2", "DistilGPT-2")
+    """
+    modes = list(results.keys())
+    colors = ['#2ecc71', '#3498db', '#e74c3c']  # Green, Blue, Red
+    
+    fig = plt.figure(figsize=(16, 10))
+    
+    # Accuracy
+    ax1 = fig.add_subplot(231)
+    accuracies = [results[mode]['accuracy'] * 100 for mode in modes]
+    bars = ax1.bar(modes, accuracies, color=colors, edgecolor='black', linewidth=1.5)
+    ax1.set_title('Accuracy (%)', fontsize=12, fontweight='bold')
+    ax1.set_ylim(0, 100)
+    ax1.grid(True, axis='y', alpha=0.3)
+    for bar in bars:
+        height = bar.get_height()
+        ax1.text(bar.get_x() + bar.get_width()/2., height + 1,
+                f'{height:.2f}%', ha='center', va='bottom', fontweight='bold', fontsize=10)
+    
+    # F1 Score
+    ax2 = fig.add_subplot(232)
+    f1_scores = [results[mode]['f1'] * 100 for mode in modes]
+    bars = ax2.bar(modes, f1_scores, color=colors, edgecolor='black', linewidth=1.5)
+    ax2.set_title('F1 Score (%)', fontsize=12, fontweight='bold')
+    ax2.set_ylim(0, 100)
+    ax2.grid(True, axis='y', alpha=0.3)
+    for bar in bars:
+        height = bar.get_height()
+        ax2.text(bar.get_x() + bar.get_width()/2., height + 1,
+                f'{height:.2f}%', ha='center', va='bottom', fontweight='bold', fontsize=10)
+    
+    # Precision
+    ax3 = fig.add_subplot(233)
+    precisions = [results[mode]['precision'] * 100 for mode in modes]
+    bars = ax3.bar(modes, precisions, color=colors, edgecolor='black', linewidth=1.5)
+    ax3.set_title('Precision (%)', fontsize=12, fontweight='bold')
+    ax3.set_ylim(0, 100)
+    ax3.grid(True, axis='y', alpha=0.3)
+    for bar in bars:
+        height = bar.get_height()
+        ax3.text(bar.get_x() + bar.get_width()/2., height + 1,
+                f'{height:.2f}%', ha='center', va='bottom', fontweight='bold', fontsize=10)
+    
+    # Recall
+    ax4 = fig.add_subplot(234)
+    recalls = [results[mode]['recall'] * 100 for mode in modes]
+    bars = ax4.bar(modes, recalls, color=colors, edgecolor='black', linewidth=1.5)
+    ax4.set_title('Recall (%)', fontsize=12, fontweight='bold')
+    ax4.set_ylim(0, 100)
+    ax4.grid(True, axis='y', alpha=0.3)
+    for bar in bars:
+        height = bar.get_height()
+        ax4.text(bar.get_x() + bar.get_width()/2., height + 1,
+                f'{height:.2f}%', ha='center', va='bottom', fontweight='bold', fontsize=10)
+    
+    # Execution Time
+    ax5 = fig.add_subplot(235)
+    times = [results[mode]['time'] for mode in modes]
+    bars = ax5.bar(modes, times, color=colors, edgecolor='black', linewidth=1.5)
+    ax5.set_title('Execution Time (s)', fontsize=12, fontweight='bold')
+    ax5.grid(True, axis='y', alpha=0.3)
+    for bar in bars:
+        height = bar.get_height()
+        ax5.text(bar.get_x() + bar.get_width()/2., height,
+                f'{height:.2f}s', ha='center', va='bottom', fontweight='bold', fontsize=10)
+    
+    # Memory Usage
+    ax6 = fig.add_subplot(236)
+    memory = [results[mode]['memory'] for mode in modes]
+    bars = ax6.bar(modes, memory, color=colors, edgecolor='black', linewidth=1.5)
+    ax6.set_title('Memory Usage (MB)', fontsize=12, fontweight='bold')
+    ax6.grid(True, axis='y', alpha=0.3)
+    for bar in bars:
+        height = bar.get_height()
+        ax6.text(bar.get_x() + bar.get_width()/2., height,
+                f'{height:.2f}', ha='center', va='bottom', fontweight='bold', fontsize=10)
+    
+    filename = f"frozen_{model_name.lower().replace('-', '')}_shots_comparison.png"
+    plt.suptitle(f'Frozen {model_name}: Zero-Shot vs One-Shot vs Few-Shot Evaluation', fontsize=14, fontweight='bold')
+    plt.tight_layout()
+    plt.savefig(filename, dpi=300)
+    print(f"\n> Visualization saved as '{filename}'")
+    plt.close()
+
+
+def plot_frozen_model_comparison(gpt2_results, distilgpt_results):
+    """
+    Visualization comparing frozen GPT2 vs DistilGPT2 models across shot types.
+    
+    Args:
+        gpt2_results: dict with shot modes as keys (zero, one, few) and metrics as values
+        distilgpt_results: dict with shot modes as keys (zero, one, few) and metrics as values
+    """
+    modes = list(gpt2_results.keys())
+    colors = {'GPT-2': '#2ecc71', 'DistilGPT-2': '#3498db'}
+    
+    fig = plt.figure(figsize=(18, 12))
+    
+    # Accuracy Comparison
+    ax1 = fig.add_subplot(231)
+    x = range(len(modes))
+    width = 0.35
+    gpt2_acc = [gpt2_results[mode]['accuracy'] * 100 for mode in modes]
+    distil_acc = [distilgpt_results[mode]['accuracy'] * 100 for mode in modes]
+    ax1.bar([i - width/2 for i in x], gpt2_acc, width, label='GPT-2', color=colors['GPT-2'], edgecolor='black', linewidth=1.5)
+    ax1.bar([i + width/2 for i in x], distil_acc, width, label='DistilGPT-2', color=colors['DistilGPT-2'], edgecolor='black', linewidth=1.5)
+    ax1.set_title('Accuracy (%)', fontsize=12, fontweight='bold')
+    ax1.set_ylabel('Accuracy (%)')
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(modes)
+    ax1.set_ylim(0, 100)
+    ax1.legend()
+    ax1.grid(True, axis='y', alpha=0.3)
+    
+    # F1 Score Comparison
+    ax2 = fig.add_subplot(232)
+    gpt2_f1 = [gpt2_results[mode]['f1'] * 100 for mode in modes]
+    distil_f1 = [distilgpt_results[mode]['f1'] * 100 for mode in modes]
+    ax2.bar([i - width/2 for i in x], gpt2_f1, width, label='GPT-2', color=colors['GPT-2'], edgecolor='black', linewidth=1.5)
+    ax2.bar([i + width/2 for i in x], distil_f1, width, label='DistilGPT-2', color=colors['DistilGPT-2'], edgecolor='black', linewidth=1.5)
+    ax2.set_title('F1 Score (%)', fontsize=12, fontweight='bold')
+    ax2.set_ylabel('F1 Score (%)')
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(modes)
+    ax2.set_ylim(0, 100)
+    ax2.legend()
+    ax2.grid(True, axis='y', alpha=0.3)
+    
+    # Precision Comparison
+    ax3 = fig.add_subplot(233)
+    gpt2_prec = [gpt2_results[mode]['precision'] * 100 for mode in modes]
+    distil_prec = [distilgpt_results[mode]['precision'] * 100 for mode in modes]
+    ax3.bar([i - width/2 for i in x], gpt2_prec, width, label='GPT-2', color=colors['GPT-2'], edgecolor='black', linewidth=1.5)
+    ax3.bar([i + width/2 for i in x], distil_prec, width, label='DistilGPT-2', color=colors['DistilGPT-2'], edgecolor='black', linewidth=1.5)
+    ax3.set_title('Precision (%)', fontsize=12, fontweight='bold')
+    ax3.set_ylabel('Precision (%)')
+    ax3.set_xticks(x)
+    ax3.set_xticklabels(modes)
+    ax3.set_ylim(0, 100)
+    ax3.legend()
+    ax3.grid(True, axis='y', alpha=0.3)
+    
+    # Recall Comparison
+    ax4 = fig.add_subplot(234)
+    gpt2_rec = [gpt2_results[mode]['recall'] * 100 for mode in modes]
+    distil_rec = [distilgpt_results[mode]['recall'] * 100 for mode in modes]
+    ax4.bar([i - width/2 for i in x], gpt2_rec, width, label='GPT-2', color=colors['GPT-2'], edgecolor='black', linewidth=1.5)
+    ax4.bar([i + width/2 for i in x], distil_rec, width, label='DistilGPT-2', color=colors['DistilGPT-2'], edgecolor='black', linewidth=1.5)
+    ax4.set_title('Recall (%)', fontsize=12, fontweight='bold')
+    ax4.set_ylabel('Recall (%)')
+    ax4.set_xticks(x)
+    ax4.set_xticklabels(modes)
+    ax4.set_ylim(0, 100)
+    ax4.legend()
+    ax4.grid(True, axis='y', alpha=0.3)
+    
+    # Time Comparison
+    ax5 = fig.add_subplot(235)
+    gpt2_time = [gpt2_results[mode]['time'] for mode in modes]
+    distil_time = [distilgpt_results[mode]['time'] for mode in modes]
+    ax5.bar([i - width/2 for i in x], gpt2_time, width, label='GPT-2', color=colors['GPT-2'], edgecolor='black', linewidth=1.5)
+    ax5.bar([i + width/2 for i in x], distil_time, width, label='DistilGPT-2', color=colors['DistilGPT-2'], edgecolor='black', linewidth=1.5)
+    ax5.set_title('Execution Time (s)', fontsize=12, fontweight='bold')
+    ax5.set_ylabel('Time (s)')
+    ax5.set_xticks(x)
+    ax5.set_xticklabels(modes)
+    ax5.legend()
+    ax5.grid(True, axis='y', alpha=0.3)
+    
+    # Memory Comparison
+    ax6 = fig.add_subplot(236)
+    gpt2_mem = [gpt2_results[mode]['memory'] for mode in modes]
+    distil_mem = [distilgpt_results[mode]['memory'] for mode in modes]
+    ax6.bar([i - width/2 for i in x], gpt2_mem, width, label='GPT-2', color=colors['GPT-2'], edgecolor='black', linewidth=1.5)
+    ax6.bar([i + width/2 for i in x], distil_mem, width, label='DistilGPT-2', color=colors['DistilGPT-2'], edgecolor='black', linewidth=1.5)
+    ax6.set_title('Memory Usage (MB)', fontsize=12, fontweight='bold')
+    ax6.set_ylabel('Memory (MB)')
+    ax6.set_xticks(x)
+    ax6.set_xticklabels(modes)
+    ax6.legend()
+    ax6.grid(True, axis='y', alpha=0.3)
+    
+    plt.suptitle('Frozen Model Comparison: GPT-2 vs DistilGPT-2', fontsize=16, fontweight='bold')
+    plt.tight_layout()
+    plt.savefig('frozen_models_comparison.png', dpi=300)
+    print("\n> Visualization saved as 'frozen_models_comparison.png'")
+    plt.close()

@@ -146,53 +146,47 @@ The fact that GPT-2 (Figure [\ref{fig:finetuned_gpt}]) would perform better than
 Retraining a large model like GPT, even in one of its smallest forms, from scratch would be a task of monumental requirements, both in terms of time and resources, so the Low Rank Adaptation approach proved to be a good way to balance retraining parameters to tune the behavior of the LLM while still remaining in a degree of computational complexity that allows a fairly forgiving train cycle.
 
 
-\subsubsection{Bert-like Model}
-For the fine-tuning implementation, the \textbf{GPT-2 Small} model was selected and utilized Low-Rank Adaptation (LoRA), a Parameter-Efficient Fine-Tuning method, to adapt the model to the classification task while keeping computational requirements manageable.
+\subsubsection{BERT-like Model}
+For the discriminative classifier implementation, the \textbf{distilbert-base-uncased} model was selected. Unlike the Generative Pre-trained Transformer (GPT) models which are decoder-only, DistilBERT is an encoder-only architecture, well suited for sequence classification tasks. We utilized the HuggingFace Trainer API to fully fine-tune the model for our specific domain classification task involving five distinct target labels.
 
 \paragraph{Approach}
-To evaluate the capabilities of this solution, three different versions of the initial dataset were created, one was kept as it was, unbalanced, and the other two are the aforementioned \textit{oversampled} and \textit{undersampled} ones. 
-Two different versions of the GPT-2 models were applied on these versions: \textbf{GPT-2} and \textbf{DistilGPT-2}.
+To evaluate the capabilities of this solution and properly address class imbalance, all three different versions of the initial dataset were utilized in training, and the model was trained for 6 epochs across all three experiments with a batch size of 16 and a learning rate of 2e-5. Sequences were padded and truncated to a maximum length of 512 tokens.
 
 \subsubsection{Results}
-The graph in Figure [\ref{fig:finetuned_comparison}] shows the comparison between the two models, side by side. It is apparent that the best performing version of this LoRa approach was the standard \textbf{GPT-2} approach, which saw the highest performance in the raw, unbalanced dataset.
-Table [\ref{tab:model_metrics}] shows performance in terms of memory use, time needed and actual quality metrics.
+The experiments demonstrate a significant variance in performance based on the data balancing strategy. The overall accuracy and macro-averaged metrics (Precision, Recall, F1-Score) were extracted from the classification reports generated on the 500-sample test set. 
 
-\begin{figure}[htbp]{0.8\textwidth}
+Table [\ref{tab:bert_metrics}] showcases the performance differences and training times for the \textbf{distilbert-base-uncased} model under each condition.
+
+\begin{figure}[htbp]
     \centering
-    \includegraphics[width=\textwidth]{img/bert/distilbert_metrics_visualization.png}
-    \caption{\textbf{GPT-2 Results}: A comparison of how well GPT-2 was able to handle the different instances of dataset in terms of accuracy.}
+    \includegraphics[width=0.8\textwidth]{img/bert/distilbert_metrics_visualization.png}
+    \caption{\textbf{DistilBERT Results}: A comparison of how well the DistilBERT model handled the different dataset balancing strategies in terms of validation loss, training loss, and final accuracy.}
     \label{fig:bert}
 \end{figure}
 
 \begin{table}[htbp]
     \centering
-    \caption{Comparison of Classification and Resource Metrics for DistilGPT-2 and GPT-2}
-    \label{tab:model_metrics}
+    \caption{Comparison of Classification Metrics and Training Time for DistilBERT-base-uncased}
+    \label{tab:bert_metrics}
     \renewcommand{\arraystretch}{1.2}
-    \begin{tabular}{lcccccc}
+    \begin{tabular}{lccccc}
     \toprule
-    \textbf{Dataset} & \textbf{Accuracy} & \textbf{F1 Score} & \textbf{Precision} & \textbf{Recall} & \textbf{Mem (MB)} & \textbf{Time (s)} \\
+    \textbf{Dataset} & \textbf{Accuracy} & \textbf{Macro F1} & \textbf{Macro Precision} & \textbf{Macro Recall} & \textbf{Time (s)} \\
     \midrule
-    \multicolumn{7}{c}{\textbf{DistilGPT-2}} \\
-    \midrule
-    Unbalanced       & 0.7050 & 0.6792 & 0.6634 & 0.7050 & 1117.63 & 20.32 \\
-    Oversampled      & 0.6350 & 0.6421 & 0.6928 & 0.6350 & 1190.18 & 21.69 \\
-    Undersampled     & 0.5900 & 0.6092 & 0.6340 & 0.5900 & 1190.14 & 20.07 \\
-    \midrule
-    \multicolumn{7}{c}{\textbf{GPT-2}} \\
-    \midrule
-    Unbalanced & 0.7300 & 0.7020 & 0.6850 & 0.7300 & 1125.14 & 28.04 \\
-    Oversampled      & 0.6350 & 0.6397 & 0.7444 & 0.6350 & 1197.08 & 32.10 \\
-    Undersampled     & 0.5750 & 0.6031 & 0.6398 & 0.5750 & 1197.14 & 32.12 \\
+    Imbalanced       & 0.7920 & 0.6467 & 0.7679 & 0.6073 & 1448.0 \\
+    Oversampled      & 0.8380 & 0.8211 & 0.8531 & 0.7961 & 3210.0 \\
+    Undersampled     & 0.5640 & 0.4566 & 0.4425 & 0.5465 & 253.3 \\
     \bottomrule
     \end{tabular}
 \end{table}
 
 \subsection{Conclusions}
-The fact that GPT-2 (Figure [\ref{fig:finetuned_gpt}]) would perform better than its Distil counterpart was to be expected given the nature of the relationship between the two: at the end of the day, the Distil model is a subpart section of the proper GPT-2 one, so in essence, higher performance, given even playing field, was not reasonably expected.
-Retraining a large model like GPT, even in one of its smallest forms, from scratch would be a task of monumental requirements, both in terms of time and resources, so the Low Rank Adaptation approach proved to be a good way to balance retraining parameters to tune the behavior of the LLM while still remaining in a degree of computational complexity that allows a fairly forgiving train cycle. 
+The results clearly indicate that the \textbf{Oversampled} dataset provided the best performance for the DistilBERT model, achieving the highest overall accuracy of 83.80\% and significantly improving the Macro F1-score to 82.11\%. This improvement highlights the model's ability to better generalize across all target departments when the training data is artificially balanced, effectively mitigating the bias toward the majority class (Technical Support) seen in the Raw dataset.
+
+On the other hand, the \textbf{Undersampled} dataset yielded the poorest results (56.40\% accuracy). While undersampling balances the classes, throwing away the vast majority of the training data severely handicapped the model's ability to learn robust representations of the text features. Although training on the undersampled data was exceptionally fast (approx. 253 seconds), the resulting model is inadequate for production use. Ultimately, full fine-tuning of DistilBERT with an oversampled dataset proved to be a highly effective strategy for this text classification task.
 
 
+\section{Final Conclusions}
 
 \begin{thebibliography}{9}
 \bibitem{radford2019language}
