@@ -10,7 +10,8 @@ from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_sc
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from lib.datapreparation import load_and_prepare_data
-from lib.visualization import plot_frozen_gpt_shots, plot_frozen_model_comparison
+from lib.balancing import balance_dataset_hybrid
+from lib.visualization import plot_frozen_gpt_shots, plot_frozen_model_comparison, plot_dataset_comparison
 
 # Returns the current memory (in MB) used by the process
 def get_memory_usage():
@@ -158,6 +159,10 @@ def main():
     # Data loading
     print("Upload data")
     train_ds, val_ds, test_ds, label_list, label2id, id2label = load_and_prepare_data()
+    
+    # Load balanced dataset for comparison
+    print("\n> Loading balanced dataset for comparison...")
+    test_ds_balanced = balance_dataset_hybrid(test_ds)
 
     print("\n> Pre-extracting examples for One-Shot and Few-Shot")
 
@@ -179,39 +184,77 @@ def main():
 
     # Evaluate GPT-2
     print("\n" + "="*80)
-    print("EVALUATING GPT-2 FROZEN MODEL")
+    print("EVALUATING GPT-2 FROZEN MODEL (RAW DATASET)")
     print("="*80)
-    gpt2_results = evaluate_model("gpt2", test_ds, label_list, one_shot_example, few_shot_examples)
+    gpt2_results_raw = evaluate_model("gpt2", test_ds, label_list, one_shot_example, few_shot_examples)
+    
+    print("\n" + "="*80)
+    print("EVALUATING GPT-2 FROZEN MODEL (BALANCED DATASET)")
+    print("="*80)
+    gpt2_results_balanced = evaluate_model("gpt2", test_ds_balanced, label_list, one_shot_example, few_shot_examples)
     
     # Evaluate DistilGPT-2
     print("\n" + "="*80)
-    print("EVALUATING DISTILGPT-2 FROZEN MODEL")
+    print("EVALUATING DISTILGPT-2 FROZEN MODEL (RAW DATASET)")
     print("="*80)
-    distilgpt_results = evaluate_model("distilgpt2", test_ds, label_list, one_shot_example, few_shot_examples)
+    distilgpt_results_raw = evaluate_model("distilgpt2", test_ds, label_list, one_shot_example, few_shot_examples)
     
-    # Print GPT-2 Results
-    print("\n\n FINAL RESULTS (GPT-2 Frozen)")
+    print("\n" + "="*80)
+    print("EVALUATING DISTILGPT-2 FROZEN MODEL (BALANCED DATASET)")
+    print("="*80)
+    distilgpt_results_balanced = evaluate_model("distilgpt2", test_ds_balanced, label_list, one_shot_example, few_shot_examples)
+    
+    # Print GPT-2 Results (Raw)
+    print("\n\n FINAL RESULTS (GPT-2 Frozen - Raw Dataset)")
     print("\n" + "="*100)
     print(f"{'Mode':<10} | {'Accuracy':<12} | {'F1 Score':<12} | {'Precision':<12} | {'Recall':<12} | {'Time (s)':<10} | {'Memory (MB)':<12}")
     print("="*100)
-    for m, mtr in gpt2_results.items():
+    for m, mtr in gpt2_results_raw.items():
         print(f"{m:<10} | {mtr['accuracy']:<12.4f} | {mtr['f1']:<12.4f} | {mtr['precision']:<12.4f} | {mtr['recall']:<12.4f} | {mtr['time']:<10.2f} | {mtr['memory']:<12.2f}")
     print("="*100)
     
-    # Print DistilGPT-2 Results
-    print("\n\n FINAL RESULTS (DistilGPT-2 Frozen)")
+    # Print GPT-2 Results (Balanced)
+    print("\n\n FINAL RESULTS (GPT-2 Frozen - Balanced Dataset)")
     print("\n" + "="*100)
     print(f"{'Mode':<10} | {'Accuracy':<12} | {'F1 Score':<12} | {'Precision':<12} | {'Recall':<12} | {'Time (s)':<10} | {'Memory (MB)':<12}")
     print("="*100)
-    for m, mtr in distilgpt_results.items():
+    for m, mtr in gpt2_results_balanced.items():
+        print(f"{m:<10} | {mtr['accuracy']:<12.4f} | {mtr['f1']:<12.4f} | {mtr['precision']:<12.4f} | {mtr['recall']:<12.4f} | {mtr['time']:<10.2f} | {mtr['memory']:<12.2f}")
+    print("="*100)
+    
+    # Print DistilGPT-2 Results (Raw)
+    print("\n\n FINAL RESULTS (DistilGPT-2 Frozen - Raw Dataset)")
+    print("\n" + "="*100)
+    print(f"{'Mode':<10} | {'Accuracy':<12} | {'F1 Score':<12} | {'Precision':<12} | {'Recall':<12} | {'Time (s)':<10} | {'Memory (MB)':<12}")
+    print("="*100)
+    for m, mtr in distilgpt_results_raw.items():
+        print(f"{m:<10} | {mtr['accuracy']:<12.4f} | {mtr['f1']:<12.4f} | {mtr['precision']:<12.4f} | {mtr['recall']:<12.4f} | {mtr['time']:<10.2f} | {mtr['memory']:<12.2f}")
+    print("="*100)
+    
+    # Print DistilGPT-2 Results (Balanced)
+    print("\n\n FINAL RESULTS (DistilGPT-2 Frozen - Balanced Dataset)")
+    print("\n" + "="*100)
+    print(f"{'Mode':<10} | {'Accuracy':<12} | {'F1 Score':<12} | {'Precision':<12} | {'Recall':<12} | {'Time (s)':<10} | {'Memory (MB)':<12}")
+    print("="*100)
+    for m, mtr in distilgpt_results_balanced.items():
         print(f"{m:<10} | {mtr['accuracy']:<12.4f} | {mtr['f1']:<12.4f} | {mtr['precision']:<12.4f} | {mtr['recall']:<12.4f} | {mtr['time']:<10.2f} | {mtr['memory']:<12.2f}")
     print("="*100)
     
     # Generate visualizations
     print("\n> Generating visualizations...")
-    plot_frozen_gpt_shots(gpt2_results, "GPT-2")
-    plot_frozen_gpt_shots(distilgpt_results, "DistilGPT-2")
-    plot_frozen_model_comparison(gpt2_results, distilgpt_results)
+    
+    # Model comparison per shot type
+    plot_frozen_gpt_shots(gpt2_results_raw, "GPT-2 (Raw)")
+    plot_frozen_gpt_shots(gpt2_results_balanced, "GPT-2 (Balanced)")
+    plot_frozen_gpt_shots(distilgpt_results_raw, "DistilGPT-2 (Raw)")
+    plot_frozen_gpt_shots(distilgpt_results_balanced, "DistilGPT-2 (Balanced)")
+    
+    # Model to model comparison
+    plot_frozen_model_comparison(gpt2_results_raw, distilgpt_results_raw)
+    
+    # Dataset comparison for both models
+    plot_dataset_comparison(gpt2_results_raw, gpt2_results_balanced, "GPT-2")
+    plot_dataset_comparison(distilgpt_results_raw, distilgpt_results_balanced, "DistilGPT-2")
 
 
 if __name__ == "__main__":

@@ -1,16 +1,32 @@
 Upload data
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 Label distribution (train):
 Counter({'Technical Support': 6476, 'Customer Service': 3471, 'Billing and Payments': 2307, 'Sales and Pre-Sales': 655, 'General Inquiry': 340})
+
+> Loading balanced dataset for comparison...
+
+> Performing hybrid balancing (over+under) to ~15000 total samples...
+  > Target: 3000 samples per class (5 classes)
+Filter: 100%|█████████████████████████████████████████████████████████████| 1657/1657 [00:00<00:00, 31968.10 examples/s]
+  > Customer Service: 3000 samples
+Filter: 100%|█████████████████████████████████████████████████████████████| 1657/1657 [00:00<00:00, 44575.04 examples/s]
+  > Technical Support: 3000 samples
+Filter: 100%|█████████████████████████████████████████████████████████████| 1657/1657 [00:00<00:00, 46338.64 examples/s]
+  > Billing and Payments: 3000 samples
+Filter: 100%|█████████████████████████████████████████████████████████████| 1657/1657 [00:00<00:00, 44514.80 examples/s]
+  > Sales and Pre-Sales: 3000 samples
+Filter: 100%|█████████████████████████████████████████████████████████████| 1657/1657 [00:00<00:00, 43557.32 examples/s]
+  > General Inquiry: 3000 samples
+  > Total balanced dataset size: 15000
 
 > Pre-extracting examples for One-Shot and Few-Shot
 > Extraction complete!
 
 
 ================================================================================
-EVALUATING GPT-2 FROZEN MODEL
+EVALUATING GPT-2 FROZEN MODEL (RAW DATASET)
 ================================================================================
-Loading weights: 100%|██████████████████| 148/148 [00:00<00:00, 2839.69it/s, Materializing param=transformer.wte.weight]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights: 100%|██████████████████| 148/148 [00:00<00:00, 1360.88it/s, Materializing param=transformer.wte.weight]
 GPT2LMHeadModel LOAD REPORT from: gpt2
 Key                  | Status     |  |
 ---------------------+------------+--+-
@@ -20,7 +36,7 @@ Notes:
 - UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
 
 > GPT2 ZERO-SHOT
-Evaluating zero-shot: 100%|█████████████████████████████████████████████████████████| 1657/1657 [01:55<00:00, 14.30it/s]
+Evaluating zero-shot: 100%|█████████████████████████████████████████████████████████| 1657/1657 [02:02<00:00, 13.48it/s]
 
 ZERO-SHOT Classification Report:
                       precision    recall  f1-score   support
@@ -38,25 +54,25 @@ Billing and Payments       0.11      0.15      0.13       291
 
 
 > GPT2 ONE-SHOT
-Evaluating one-shot: 100%|██████████████████████████████████████████████████████████| 1657/1657 [01:58<00:00, 13.99it/s]
+Evaluating one-shot: 100%|██████████████████████████████████████████████████████████| 1657/1657 [02:02<00:00, 13.52it/s]
 
 ONE-SHOT Classification Report:
                       precision    recall  f1-score   support
 
-Billing and Payments       1.00      0.14      0.25       291
-    Customer Service       0.23      0.57      0.33       395
+Billing and Payments       1.00      0.04      0.09       291
+    Customer Service       0.25      0.15      0.19       395
      General Inquiry       0.00      0.00      0.00        29
- Sales and Pre-Sales       0.00      0.00      0.00        93
-   Technical Support       0.72      0.03      0.07       849
+ Sales and Pre-Sales       0.06      0.01      0.02        93
+   Technical Support       0.56      0.82      0.66       849
              Unknown       0.00      0.00      0.00         0
 
-            accuracy                           0.18      1657
-           macro avg       0.33      0.13      0.11      1657
-        weighted avg       0.60      0.18      0.16      1657
+            accuracy                           0.46      1657
+           macro avg       0.31      0.17      0.16      1657
+        weighted avg       0.53      0.46      0.40      1657
 
 
 > GPT2 FEW-SHOT
-Evaluating few-shot: 100%|██████████████████████████████████████████████████████████| 1657/1657 [02:02<00:00, 13.55it/s]
+Evaluating few-shot: 100%|██████████████████████████████████████████████████████████| 1657/1657 [02:09<00:00, 12.84it/s]
 
 FEW-SHOT Classification Report:
                       precision    recall  f1-score   support
@@ -74,9 +90,75 @@ Billing and Payments       0.28      0.61      0.39       291
 
 
 ================================================================================
-EVALUATING DISTILGPT-2 FROZEN MODEL
+EVALUATING GPT-2 FROZEN MODEL (BALANCED DATASET)
 ================================================================================
-Loading weights: 100%|████████████████████| 76/76 [00:00<00:00, 1511.87it/s, Materializing param=transformer.wte.weight]
+Loading weights: 100%|██████████████████| 148/148 [00:00<00:00, 2639.32it/s, Materializing param=transformer.wte.weight]
+GPT2LMHeadModel LOAD REPORT from: gpt2
+Key                  | Status     |  |
+---------------------+------------+--+-
+h.{0...11}.attn.bias | UNEXPECTED |  |
+
+Notes:
+- UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+> GPT2 ZERO-SHOT
+Evaluating zero-shot: 100%|███████████████████████████████████████████████████████| 15000/15000 [18:29<00:00, 13.52it/s]
+
+ZERO-SHOT Classification Report:
+                      precision    recall  f1-score   support
+
+Billing and Payments       0.12      0.15      0.14      3000
+    Customer Service       0.11      0.01      0.01      3000
+     General Inquiry       0.00      0.00      0.00      3000
+ Sales and Pre-Sales       0.00      0.00      0.00      3000
+   Technical Support       0.18      0.23      0.20      3000
+             Unknown       0.00      0.00      0.00         0
+
+            accuracy                           0.08     15000
+           macro avg       0.07      0.06      0.06     15000
+        weighted avg       0.08      0.08      0.07     15000
+
+
+> GPT2 ONE-SHOT
+Evaluating one-shot: 100%|████████████████████████████████████████████████████████| 15000/15000 [17:57<00:00, 13.93it/s]
+
+ONE-SHOT Classification Report:
+                      precision    recall  f1-score   support
+
+Billing and Payments       1.00      0.04      0.08      3000
+    Customer Service       0.17      0.15      0.16      3000
+     General Inquiry       0.00      0.00      0.00      3000
+ Sales and Pre-Sales       0.26      0.01      0.02      3000
+   Technical Support       0.23      0.83      0.36      3000
+             Unknown       0.00      0.00      0.00         0
+
+            accuracy                           0.21     15000
+           macro avg       0.28      0.17      0.10     15000
+        weighted avg       0.33      0.21      0.12     15000
+
+
+> GPT2 FEW-SHOT
+Evaluating few-shot: 100%|████████████████████████████████████████████████████████| 15000/15000 [19:31<00:00, 12.81it/s]
+
+FEW-SHOT Classification Report:
+                      precision    recall  f1-score   support
+
+Billing and Payments       0.29      0.61      0.40      3000
+    Customer Service       0.00      0.00      0.00      3000
+     General Inquiry       0.00      0.00      0.00      3000
+ Sales and Pre-Sales       0.00      0.00      0.00      3000
+   Technical Support       0.24      0.68      0.35      3000
+             Unknown       0.00      0.00      0.00         0
+
+            accuracy                           0.26     15000
+           macro avg       0.09      0.22      0.12     15000
+        weighted avg       0.11      0.26      0.15     15000
+
+
+================================================================================
+EVALUATING DISTILGPT-2 FROZEN MODEL (RAW DATASET)
+================================================================================
+Loading weights: 100%|████████████████████| 76/76 [00:00<00:00, 1405.68it/s, Materializing param=transformer.wte.weight]
 GPT2LMHeadModel LOAD REPORT from: distilgpt2
 Key                                        | Status     |  |
 -------------------------------------------+------------+--+-
@@ -86,7 +168,7 @@ Notes:
 - UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
 
 > DISTILGPT2 ZERO-SHOT
-Evaluating zero-shot: 100%|█████████████████████████████████████████████████████████| 1657/1657 [01:09<00:00, 23.84it/s]
+Evaluating zero-shot: 100%|█████████████████████████████████████████████████████████| 1657/1657 [01:13<00:00, 22.55it/s]
 
 ZERO-SHOT Classification Report:
                       precision    recall  f1-score   support
@@ -104,25 +186,24 @@ Billing and Payments       0.21      0.17      0.19       291
 
 
 > DISTILGPT2 ONE-SHOT
-Evaluating one-shot: 100%|██████████████████████████████████████████████████████████| 1657/1657 [01:09<00:00, 23.74it/s]
+Evaluating one-shot: 100%|██████████████████████████████████████████████████████████| 1657/1657 [01:11<00:00, 23.27it/s]
 
 ONE-SHOT Classification Report:
                       precision    recall  f1-score   support
 
 Billing and Payments       0.00      0.00      0.00       291
-    Customer Service       0.24      0.99      0.38       395
+    Customer Service       0.00      0.00      0.00       395
      General Inquiry       0.00      0.00      0.00        29
  Sales and Pre-Sales       0.00      0.00      0.00        93
-   Technical Support       1.00      0.00      0.01       849
-             Unknown       0.00      0.00      0.00         0
+   Technical Support       0.51      1.00      0.68       849
 
-            accuracy                           0.24      1657
-           macro avg       0.21      0.17      0.07      1657
-        weighted avg       0.57      0.24      0.10      1657
+            accuracy                           0.51      1657
+           macro avg       0.10      0.20      0.14      1657
+        weighted avg       0.26      0.51      0.35      1657
 
 
 > DISTILGPT2 FEW-SHOT
-Evaluating few-shot: 100%|██████████████████████████████████████████████████████████| 1657/1657 [01:14<00:00, 22.30it/s]
+Evaluating few-shot: 100%|██████████████████████████████████████████████████████████| 1657/1657 [01:17<00:00, 21.50it/s]
 
 FEW-SHOT Classification Report:
                       precision    recall  f1-score   support
@@ -139,32 +220,127 @@ Billing and Payments       0.00      0.00      0.00       291
         weighted avg       0.32      0.23      0.09      1657
 
 
+================================================================================
+EVALUATING DISTILGPT-2 FROZEN MODEL (BALANCED DATASET)
+================================================================================
+Loading weights: 100%|████████████████████| 76/76 [00:00<00:00, 2500.72it/s, Materializing param=transformer.wte.weight]
+GPT2LMHeadModel LOAD REPORT from: distilgpt2
+Key                                        | Status     |  |
+-------------------------------------------+------------+--+-
+transformer.h.{0, 1, 2, 3, 4, 5}.attn.bias | UNEXPECTED |  |
 
- FINAL RESULTS (GPT-2 Frozen)
+Notes:
+- UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+
+> DISTILGPT2 ZERO-SHOT
+Evaluating zero-shot: 100%|███████████████████████████████████████████████████████| 15000/15000 [10:46<00:00, 23.20it/s]
+
+ZERO-SHOT Classification Report:
+                      precision    recall  f1-score   support
+
+Billing and Payments       0.32      0.17      0.23      3000
+    Customer Service       0.12      0.03      0.05      3000
+     General Inquiry       0.00      0.00      0.00      3000
+ Sales and Pre-Sales       0.00      0.00      0.00      3000
+   Technical Support       0.18      0.10      0.13      3000
+             Unknown       0.00      0.00      0.00         0
+
+            accuracy                           0.06     15000
+           macro avg       0.10      0.05      0.07     15000
+        weighted avg       0.13      0.06      0.08     15000
+
+
+> DISTILGPT2 ONE-SHOT
+Evaluating one-shot: 100%|████████████████████████████████████████████████████████| 15000/15000 [10:37<00:00, 23.54it/s]
+
+ONE-SHOT Classification Report:
+                      precision    recall  f1-score   support
+
+Billing and Payments       0.00      0.00      0.00      3000
+    Customer Service       0.00      0.00      0.00      3000
+     General Inquiry       0.00      0.00      0.00      3000
+ Sales and Pre-Sales       0.00      0.00      0.00      3000
+   Technical Support       0.20      1.00      0.33      3000
+
+            accuracy                           0.20     15000
+           macro avg       0.04      0.20      0.07     15000
+        weighted avg       0.04      0.20      0.07     15000
+
+
+> DISTILGPT2 FEW-SHOT
+Evaluating few-shot: 100%|████████████████████████████████████████████████████████| 15000/15000 [11:20<00:00, 22.06it/s]
+
+FEW-SHOT Classification Report:
+                      precision    recall  f1-score   support
+
+Billing and Payments       0.00      0.00      0.00      3000
+    Customer Service       0.20      0.95      0.33      3000
+     General Inquiry       0.00      0.00      0.00      3000
+ Sales and Pre-Sales       0.21      0.02      0.04      3000
+   Technical Support       0.29      0.00      0.00      3000
+             Unknown       0.00      0.00      0.00         0
+
+            accuracy                           0.20     15000
+           macro avg       0.12      0.16      0.06     15000
+        weighted avg       0.14      0.20      0.07     15000
+
+
+
+ FINAL RESULTS (GPT-2 Frozen - Raw Dataset)
 
 ====================================================================================================
 Mode       | Accuracy     | F1 Score     | Precision    | Recall       | Time (s)   | Memory (MB)
 ====================================================================================================
-zero       | 0.1442       | 0.1838       | 0.2950       | 0.1442       | 115.88     | 522.91
-one        | 0.1792       | 0.1558       | 0.6017       | 0.1792       | 118.44     | 528.57
-few        | 0.4581       | 0.3871       | 0.3424       | 0.4581       | 122.30     | 565.67
+zero       | 0.1442       | 0.1838       | 0.2950       | 0.1442       | 122.92     | 522.91
+one        | 0.4641       | 0.4007       | 0.5255       | 0.4641       | 122.57     | 527.09
+few        | 0.4581       | 0.3871       | 0.3424       | 0.4581       | 129.03     | 565.67
 ====================================================================================================
 
 
- FINAL RESULTS (DistilGPT-2 Frozen)
+ FINAL RESULTS (GPT-2 Frozen - Balanced Dataset)
 
 ====================================================================================================
 Mode       | Accuracy     | F1 Score     | Precision    | Recall       | Time (s)   | Memory (MB)
 ====================================================================================================
-zero       | 0.0875       | 0.1304       | 0.3600       | 0.0875       | 69.52      | 496.22
-one        | 0.2390       | 0.0962       | 0.5690       | 0.2390       | 69.81      | 352.22
-few        | 0.2293       | 0.0937       | 0.3169       | 0.2293       | 74.32      | 376.67
+zero       | 0.0773       | 0.0698       | 0.0824       | 0.0773       | 1109.79    | 522.91
+one        | 0.2057       | 0.1248       | 0.3333       | 0.2057       | 1077.07    | 527.49
+few        | 0.2588       | 0.1497       | 0.1061       | 0.2588       | 1171.16    | 566.71
+====================================================================================================
+
+
+ FINAL RESULTS (DistilGPT-2 Frozen - Raw Dataset)
+
+====================================================================================================
+Mode       | Accuracy     | F1 Score     | Precision    | Recall       | Time (s)   | Memory (MB)
+====================================================================================================
+zero       | 0.0875       | 0.1304       | 0.3600       | 0.0875       | 73.49      | 496.22
+one        | 0.5124       | 0.3472       | 0.2625       | 0.5124       | 71.20      | 351.31
+few        | 0.2293       | 0.0937       | 0.3169       | 0.2293       | 77.07      | 376.67
+====================================================================================================
+
+
+ FINAL RESULTS (DistilGPT-2 Frozen - Balanced Dataset)
+
+====================================================================================================
+Mode       | Accuracy     | F1 Score     | Precision    | Recall       | Time (s)   | Memory (MB)
+====================================================================================================
+zero       | 0.0606       | 0.0809       | 0.1256       | 0.0606       | 646.68     | 347.72
+one        | 0.2000       | 0.0667       | 0.0400       | 0.2000       | 637.24     | 351.31
+few        | 0.1954       | 0.0745       | 0.1394       | 0.1954       | 680.09     | 376.67
 ====================================================================================================
 
 > Generating visualizations...
 
-> Visualization saved as 'frozen_gpt2_shots_comparison.png'
+> Visualization saved as 'frozen_gpt2(raw)_shots_comparison.png'
 
-> Visualization saved as 'frozen_distilgpt2_shots_comparison.png'
+> Visualization saved as 'frozen_gpt2(balanced)_shots_comparison.png'
+
+> Visualization saved as 'frozen_distilgpt2(raw)_shots_comparison.png'
+
+> Visualization saved as 'frozen_distilgpt2(balanced)_shots_comparison.png'
 
 > Visualization saved as 'frozen_models_comparison.png'
+
+> Visualization saved as 'dataset_comparison_gpt2.png'
+
+> Visualization saved as 'dataset_comparison_distilgpt2.png'
