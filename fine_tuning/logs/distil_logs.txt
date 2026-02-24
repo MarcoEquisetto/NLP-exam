@@ -22,8 +22,6 @@ Notes:
 /home/marco/miniconda3/envs/build-nanogpt/lib/python3.10/site-packages/peft/tuners/lora/layer.py:2285: UserWarning: fan_in_fan_out is set to False but the target module is `Conv1D`. Setting fan_in_fan_out to True.
   warnings.warn(
   > Epoch 1/3
-Training:   0%|                                                                                | 0/3312 [00:00<?, ?it/s]`loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
-Training:  76%|████████████████████████████████████████████████████▌                | 2524/3312 [04:25<01:22,  9.51it/s]
 Training: 100%|█████████████████████████████████████████████████████████████████████| 3312/3312 [05:48<00:00,  9.52it/s]
     > Training Loss: 0.1821 | Validation Loss: 0.1334
     [Resource Usage] Validation time: 20.17 seconds
