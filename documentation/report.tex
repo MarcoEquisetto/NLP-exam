@@ -37,7 +37,7 @@
     captionpos=b
 }
 
-\title{\textbf{Implementation of Three LLM Agents Capable of Routing Emails to Appropriate Departments} \\
+\title{\textbf{Implementation of Three LLM Agent Iterations Capable of Routing Emails to Appropriate Departments} \\
        \large 
        \textbf{Natural Language Processing}\\
        Academic Year 2025/26}
@@ -50,23 +50,22 @@
 \maketitle
 
 \begin{abstract}
-This project analyzes the capabilities, strengths, and limitations of Large Language Models (LLMs) in text classification. We compare three distinct implementations: a frozen model, a Low-Rank Adaptation (LoRA) fine-tuned model, and a BERT-like discriminative classifier. All models are evaluated on the \textit{Tobi-Bueck/customer-support-tickets} dataset to automate customer email routing. Consistent data splits and prompt structures were used to ensure a fair comparison.
+This project analyzes the capabilities, strengths, and limitations of Large Language Models (LLMs) in text classification. RTree distinct implementations are compared: a frozen model, a Low-Rank Adaptation (LoRA) fine-tuned model, and a BERT-like discriminative classifier. All models are evaluated on the \textit{Tobi-Bueck/customer-support-tickets} dataset to automate customer email routing. Consistent data splits and prompt structures were used to ensure a fair comparison.
 \end{abstract}
 
 \tableofcontents
 \newpage
 
 \section{Design and Implementation}
-Three approaches were implemented using the \textbf{GPT-2 Small} model ($124M$ parameters)[cite: 255]. The first uses the model as a frozen agent, relying solely on prompt engineering[cite: 256]. The second fine-tunes model weights for this specific domain[cite: 257]. Lastly, a BERT-like discriminative classifier was developed. This report details their respective design choices and evaluation results.
+Three approaches were implemented using the \textbf{GPT-2 Small} model ($124M$ parameters). The first uses the model as a frozen agent, relying solely on prompt engineering. The second fine-tunes model weights for this specific domain. Lastly, a BERT-like discriminative classifier was developed. This report details their respective design choices and evaluation results.
 
 \subsection{Overall Architecture}
-All approaches share common libraries, including \textit{datapreparation.py} for handling dataset splits, and a custom \textbf{balancing.py} script that generates the following datasets:
+All approaches share common libraries, including \textit{datapreparation.py} for handling dataset splits, \textit{visualization.py} for metric and graph computation, and a custom \textbf{balancing.py} library that generates the following datasets:
 \begin{itemize}
     \item \textbf{Oversampled Dataset:} Approximately $30,000$ entries, evenly distributed across all $5$ classes.
     \item \textbf{Undersampled Dataset:} Approximately $1,700$ entries, evenly distributed across all $5$ classes.
     \item \textbf{Hybrid Dataset:} Approximately $15,000$ evenly distributed entries, combining both techniques.
 \end{itemize}
-Additionally, a \textit{visualization.py} library was used to generate evaluation graphs.
 
 \section{Frozen Model}
 Both \textbf{GPT-2} and \textbf{DistilGPT-2} were evaluated as frozen models without parameter updates. This tests their innate reasoning abilities by relying entirely on prompt engineering to guide classification.
@@ -78,7 +77,7 @@ The generative models relied entirely on prompts and were evaluated across three
     \item \textbf{One-Shot}: A single random training example was prepended for context.
     \item \textbf{Few-Shot}: Five examples (one per target category) were prepended.
 \end{itemize}
-Generation was restricted to 10 new tokens with deterministic sampling (temperature = 1.0). Predicted labels were extracted by matching the generated text to predefined categories. We also compared performance between the unbalanced dataset and the hybrid-balanced dataset.
+Generation was restricted to 10 new tokens with deterministic sampling (temperature = 1.0). Predicted labels were extracted by matching the generated text to predefined categories. Performance was also compared between the unbalanced dataset and the hybrid-balanced dataset.
 
 \subsection{Results}
 Standard GPT-2 significantly outperformed DistilGPT-2 without parameter updates. As detailed in Table [\ref{tab:frozen_metrics}], GPT-2 peaked in the few-shot configuration, showing noticeable improvement over baselines. The five examples clearly helped the larger model map contexts to labels. Conversely, DistilGPT-2 peaked in the one-shot setting but struggled to leverage few-shot context. However, DistilGPT-2 was consistently faster and more computationally efficient. Visual comparisons are provided in Figure [\ref{fig:frozen_comparison}].
@@ -86,7 +85,7 @@ Standard GPT-2 significantly outperformed DistilGPT-2 without parameter updates.
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.7\textwidth]{img/frozen/frozen_models_comparison.jpg}
-    \caption{\textbf{Frozen Model Comparison:} How well GPT-2 and Distil face against each other in terms of Accyracy, F1-Score, Execution Time and Memory Usage on zero, one and few shot attempts.} 
+    \caption{\textbf{Frozen Model Comparison:} How well GPT-2 and Distil face against each other in terms of Accuracy, F1-Score, Execution Time and Memory Usage on zero, one and few shot attempts.} 
     \label{fig:frozen_comparison}
 \end{figure}
 
@@ -123,7 +122,7 @@ Standard GPT-2 significantly outperformed DistilGPT-2 without parameter updates.
 \end{table}
 
 \section{Fine-Tuning Model}
-We utilized Low-Rank Adaptation (LoRA), a Parameter-Efficient Fine-Tuning method, to adapt the \textbf{GPT-2 Small} model while maintaining manageable computational requirements.
+In this approach, Low-Rank Adaptation (LoRA) was utilized, a Parameter-Efficient Fine-Tuning method, to adapt the \textbf{GPT-2 Small} model while maintaining manageable computational requirements.
 
 \subsection{Approach}
 Training leveraged three dataset versions: raw unbalanced, oversampled, and undersampled. Both \textbf{GPT-2} and \textbf{DistilGPT-2} were fine-tuned on these variants for 3 epochs with a batch size of 4.
